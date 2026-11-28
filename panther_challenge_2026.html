@@ -1,0 +1,2284 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Panther Challenge 2026/27</title>
+
+  <style>
+    :root {
+      --panther-gold: #d4af37;
+      --panther-orange: #ff8a00;
+      --bg: radial-gradient(circle at top, #202331 0, #050509 55%, #000000 100%);
+      --card-bg: rgba(10, 10, 16, 0.96);
+      --border-soft: rgba(255, 255, 255, 0.06);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; padding: 16px; min-height: 100vh;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg); background-attachment: fixed; color: #f3f3f3;
+    }
+    h2, h3 { margin-top: 0; }
+    a { color: var(--panther-gold); }
+    .app-container { max-width: 960px; margin: 0 auto; }
+    .card {
+      background: var(--card-bg); border-radius: 16px;
+      box-shadow: 0 18px 40px rgba(0,0,0,0.55);
+      padding: 18px 22px; margin-bottom: 18px;
+      border: 1px solid var(--border-soft);
+    }
+    .header-bar { display:flex; align-items:center; gap:12px; margin-bottom:10px; }
+    .logo { width: 72px; height: auto; object-fit: contain; }
+    .header-title { font-size: 1.4rem; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; }
+    .header-subtitle { font-size: 0.8rem; color: rgba(255,255,255,0.7); }
+    label { font-weight: 600; font-size: 0.85rem; margin-top: 8px; display:block; color: rgba(255,255,255,0.85); }
+    input, select, textarea {
+      width: 100%; padding: 8px 10px; border-radius: 10px;
+      border:1px solid rgba(255,255,255,0.12); font-size: 0.95rem; margin-top: 3px;
+      background: rgba(7,7,12,0.9); color:#f5f5f5;
+    }
+    input::placeholder, textarea::placeholder { color: rgba(255,255,255,0.45); }
+    textarea { min-height: 60px; resize: vertical; }
+    button {
+      background: linear-gradient(135deg, var(--panther-gold), var(--panther-orange));
+      color: #000; border:none; border-radius:999px; padding: 9px 16px; margin-top:12px;
+      cursor:pointer; font-size: 0.9rem; font-weight: 700; white-space: nowrap;
+    }
+    button:hover { filter: brightness(1.05); }
+    button.secondary { background: transparent; color:#f5f5f5; border:1px solid rgba(255,255,255,0.2); }
+    button.secondary:hover { background: rgba(255,255,255,0.07); }
+    button.small { padding: 5px 10px; font-size: 0.8rem; }
+    .flex-row { display:flex; gap:20px; flex-wrap:wrap; align-items:flex-start; }
+    .flex-grow { flex:1; min-width: 200px; }
+    .progress-bar { height: 12px; background: rgba(255,255,255,0.06); border-radius:999px; overflow:hidden; margin-top:4px; }
+    .progress-fill { height: 100%; background: linear-gradient(90deg,var(--panther-gold),var(--panther-orange)); width:0%; transition:width .3s; }
+    table { width:100%; border-collapse:collapse; margin-top:8px; font-size:0.86rem; }
+    th, td { padding:6px 4px; border-bottom:1px solid rgba(255,255,255,0.06); text-align:left; }
+    th { font-weight:700; color: rgba(255,255,255,0.7); text-transform:uppercase; font-size:0.75rem; }
+    .highlight-row { background: linear-gradient(90deg, rgba(212,175,55,0.18), rgba(255,138,0,0.12)); font-weight:600; }
+    .muted-row { opacity: 0.5; }
+    .small-text { font-size:0.78rem; color: rgba(255,255,255,0.6); margin-top:4px; }
+    .badge-list { display:flex; flex-wrap:wrap; gap:6px; margin-top:6px; }
+    .badge {
+      font-size:0.75rem; padding:3px 8px; border-radius:999px; background: rgba(255,255,255,0.08);
+      border:1px solid rgba(212,175,55,0.5); display:flex; align-items:center; gap:4px;
+    }
+    .pill {
+      display:inline-block; padding:2px 7px; border-radius:999px; background: rgba(255,255,255,0.06);
+      font-size:0.75rem; margin-right:6px; color: var(--panther-gold); border:1px solid rgba(212,175,55,0.5);
+    }
+    hr { border:none; border-top:1px solid rgba(255,255,255,0.08); margin:10px 0; }
+    .row-between { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+    .btn-mini { padding:4px 8px; border-radius:999px; font-size:0.75rem; border:none; margin:2px 3px 0 0; }
+    .btn-details { background:#555; color:#fff; }
+    .btn-reset { background:#ffcc00; color:#111; }
+    .btn-delete { background:#cc0000; color:#fff; }
+    .btn-edit { background:#3b82f6; color:#fff; }
+    .activity-item, .duel-card {
+      padding:6px 8px; border-radius:10px; background: rgba(255,255,255,0.03);
+      border:1px solid rgba(255,255,255,0.06); margin-bottom:6px; font-size:0.8rem;
+    }
+    .activity-main { display:flex; justify-content:space-between; gap:8px; }
+    .activity-type { font-size:0.8rem; color:rgba(255,255,255,0.7); }
+    .duel-vs { font-weight:600; margin-bottom:4px; }
+    .calendar-grid { display:grid; grid-template-columns: repeat(7, 1fr); gap:4px; margin-top:6px; font-size:0.75rem; }
+    .calendar-day { padding:4px 0; text-align:center; border-radius:6px; background: rgba(255,255,255,0.03); }
+    .calendar-day.empty { background: transparent; }
+    .calendar-day.has-activity { background: rgba(212,175,55,0.45); font-weight:600; color:#000; }
+    .calendar-day.today { border:1px solid var(--panther-gold); }
+    .notice { padding:8px 10px; border-radius:10px; background: rgba(255,138,0,0.12); border:1px solid rgba(255,138,0,0.4); font-size:0.82rem; margin-bottom:10px; }
+    .tabs { display:flex; gap:6px; margin-bottom:8px; flex-wrap:wrap; background: rgba(255,255,255,0.03); padding:4px; border-radius:999px; }
+    .tab-btn {
+      flex:1; padding:6px 8px; text-align:center; border:none; border-radius:999px; margin:0;
+      background:transparent; cursor:pointer; font-size:0.85rem; color: rgba(255,255,255,0.7); font-weight:500;
+    }
+    .tab-btn.active { background: linear-gradient(135deg,var(--panther-gold),var(--panther-orange)); color:#000; font-weight:700; }
+    .tab-content { display:none; margin-top:8px; }
+    .tab-content.active { display:block; }
+    .avatar-options { display:flex; flex-wrap:wrap; gap:8px; margin-top:6px; }
+    .avatar-option {
+      padding:6px 10px; border-radius:999px; font-size:0.8rem; margin:0;
+      border:1px solid rgba(255,255,255,0.2); background:rgba(255,255,255,0.04); color:#f5f5f5; cursor:pointer; font-weight:500;
+    }
+    .avatar-option.selected { border-color: var(--panther-gold); box-shadow:0 0 8px rgba(212,175,55,0.7); }
+    .avatar-option.locked { opacity:0.4; cursor:not-allowed; }
+    @media (max-width: 600px) {
+      .header-title { font-size:1.15rem; }
+      .logo { width:56px; }
+      .flex-row { flex-direction:column; }
+      .card { padding: 16px 14px; }
+    }
+  </style>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+</head>
+
+<body>
+<div class="app-container">
+
+  <!-- ========== LOGIN ========== -->
+  <div id="loginView" class="card">
+    <div class="header-bar">
+      <img src="svtillmitsch-logo.png" alt="SV Tillmitsch Logo" class="logo" onerror="this.style.display='none'">
+      <div>
+        <div class="header-title">SV TILLMITSCH</div>
+        <div class="header-subtitle">Young Panthers · Winter Challenge 2026/27</div>
+      </div>
+    </div>
+    <hr>
+    <div class="flex-row">
+      <div class="flex-grow">
+        <h3>Spieler-Login</h3>
+        <p class="small-text">Gib deinen Panther-Code ein (z.B. PANTHER-01). Beim ersten Mal wirst du nach Name und Jahrgang gefragt.</p>
+        <label for="loginCode">Panther-Code</label>
+        <input type="text" id="loginCode" placeholder="PANTHER-01" autocapitalize="characters" autocomplete="off">
+
+        <div id="firstLoginBox" style="display:none;">
+          <label for="regName">Dein Vorname</label>
+          <input type="text" id="regName" maxlength="30" placeholder="z.B. Max">
+          <label for="regLastName">Dein Nachname</label>
+          <input type="text" id="regLastName" maxlength="30" placeholder="z.B. Mustermann">
+          <label for="regYear">Jahrgang</label>
+          <select id="regYear">
+            <option value="">– bitte wählen –</option>
+            <option value="2012">2012</option>
+            <option value="2013">2013</option>
+            <option value="2014">2014</option>
+            <option value="2015">2015</option>
+          </select>
+        </div>
+
+        <button id="loginBtn">Einloggen</button>
+        <button id="clearSavedBtn" class="secondary small">Gespeicherten Code löschen</button>
+        <div id="loginMessage" class="small-text"></div>
+      </div>
+
+      <div class="flex-grow">
+        <h3>Coach-Login</h3>
+        <label for="coachPin">Coach-PIN</label>
+        <input type="password" id="coachPin" placeholder="PIN" autocomplete="off">
+        <button id="coachLoginBtn" class="secondary">Coach-Login</button>
+        <div id="coachLoginMessage" class="small-text"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== SPIELER-ANSICHT ========== -->
+  <div id="appView" style="display:none;">
+
+    <div class="card">
+      <div class="header-bar" style="margin-bottom:4px;">
+        <img src="svtillmitsch-logo.png" alt="SV Tillmitsch Logo" class="logo" onerror="this.style.display='none'">
+        <div style="flex:1;">
+          <div class="header-title" style="font-size:1.2rem;">Panther Challenge</div>
+          <div id="playerCodeLabel" class="header-subtitle"></div>
+        </div>
+        <button id="logoutBtn" class="secondary small">Abmelden</button>
+      </div>
+      <hr>
+
+      <div id="startNotice" class="notice" style="display:none;"></div>
+
+      <h3 id="welcomeText">Hallo Panther <span id="headerStreak" style="color:#ff8a00; margin-left:8px;"></span></h3>
+
+      <h3>Dein Fortschritt</h3>
+      <div class="row-between">
+        <span>Gelaufene Kilometer</span>
+        <strong><span id="playerKm">0</span> / <span id="playerGoalKm">80</span> km</strong>
+      </div>
+      <div class="progress-bar"><div id="playerKmFill" class="progress-fill"></div></div>
+
+      <div class="row-between" style="margin-top:6px;">
+        <span>Stabi-Einheiten</span>
+        <strong><span id="playerStabiCount">0</span>×</strong>
+      </div>
+
+      <div class="row-between" style="margin-top:10px;">
+        <span>XP / Level</span>
+        <strong>
+          <span id="playerXp">0</span> XP · Level <span id="playerLevel">1</span>
+          <span id="playerTierLabel" class="pill"></span>
+        </strong>
+      </div>
+
+      <hr>
+
+      <h3>Persönliches Ziel</h3>
+      <p class="small-text">Standard sind 80 km. Du kannst dir hier dein eigenes Ziel setzen.</p>
+      <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+        <input type="number" id="personalGoalInput" step="1" min="1" style="max-width:120px;" placeholder="z.B. 80">
+        <button id="savePersonalGoalBtn" class="secondary small" style="margin-top:3px;">Ziel speichern</button>
+      </div>
+
+      <hr>
+
+      <h3>Mannschaftsziel</h3>
+      <div class="row-between">
+        <span>Team-Kilometer</span>
+        <strong><span id="teamKm">0</span> / <span id="teamGoalKm">2000</span> km</strong>
+      </div>
+      <div class="progress-bar"><div id="teamKmFill" class="progress-fill"></div></div>
+
+      <hr>
+
+      <h3>Badges</h3>
+      <div id="badgeContainer" class="badge-list"></div>
+      <div class="small-text">Badges werden automatisch anhand deiner Kilometer, Stabi-Einheiten und XP freigeschaltet.</div>
+    </div>
+
+    <!-- Eintragen -->
+    <div class="card">
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="run-tab">Lauf eintragen</button>
+        <button class="tab-btn" data-tab="stabi-tab">Stabi eintragen</button>
+        <button class="tab-btn" data-tab="info-tab">Stabi-Programm</button>
+      </div>
+
+      <div id="run-tab" class="tab-content active">
+        <h3>Lauf-Einheit</h3>
+        <label for="runDate">Datum</label>
+        <input type="date" id="runDate">
+        <label for="runKm">Kilometer</label>
+        <input type="number" id="runKm" step="0.1" min="0" placeholder="z.B. 4.5">
+        <label for="runTime">Zeit (Minuten, optional)</label>
+        <input type="number" id="runTime" min="0" placeholder="optional">
+        <label for="runComment">Kommentar (optional)</label>
+        <textarea id="runComment" maxlength="200" placeholder="z.B. Runde ums Dorf, locker gelaufen"></textarea>
+        <button id="saveRunBtn">Lauf speichern</button>
+        <div id="runMessage" class="small-text"></div>
+      </div>
+
+      <div id="stabi-tab" class="tab-content">
+        <h3>Stabi-Einheit</h3>
+        <label for="stabiDate">Datum</label>
+        <input type="date" id="stabiDate">
+        <label for="stabiRounds">Runden</label>
+        <select id="stabiRounds">
+          <option value="1">1 Runde</option>
+          <option value="2">2 Runden</option>
+          <option value="3" selected>3 Runden</option>
+        </select>
+        <label for="stabiComment">Kommentar (optional)</label>
+        <textarea id="stabiComment" maxlength="200" placeholder="z.B. mit Bruder gemacht, war anstrengend"></textarea>
+        <button id="saveStabiBtn">Stabi speichern</button>
+        <div id="stabiMessage" class="small-text"></div>
+      </div>
+
+      <div id="info-tab" class="tab-content">
+        <h3>Stabi-Programm</h3>
+        <p class="small-text">2× pro Woche – 3 Runden à 45/15 Sekunden. Saubere Ausführung ist wichtiger als Geschwindigkeit.</p>
+        <div id="exerciseList"></div>
+      </div>
+    </div>
+
+    <!-- Challenge -->
+    <div class="card">
+      <h3>Aktuelle Challenge</h3>
+      <div id="challengeTitle" style="font-weight:600;">Keine Challenge aktiv</div>
+      <div id="challengePeriod" class="small-text"></div>
+      <div id="challengeProgressText" class="small-text" style="margin-top:6px;"></div>
+      <div class="progress-bar"><div id="challengeProgressFill" class="progress-fill"></div></div>
+      <div id="challengeMessage" class="small-text" style="margin-top:6px;"></div>
+    </div>
+
+    <!-- Team Quest -->
+    <div class="card">
+      <h3>Team Quest</h3>
+      <div id="teamQuestTitle" style="font-weight:600;">Keine Team Quest aktiv</div>
+      <div id="teamQuestDesc" class="small-text"></div>
+      <div id="teamQuestPeriod" class="small-text"></div>
+      <div id="teamQuestProgressText" class="small-text" style="margin-top:6px;"></div>
+      <div class="progress-bar"><div id="teamQuestProgressFill" class="progress-fill"></div></div>
+      <div id="teamQuestMessage" class="small-text" style="margin-top:6px;"></div>
+    </div>
+
+    <!-- Auszeichnungen -->
+    <div class="card">
+      <h3>Auszeichnungen</h3>
+      <div id="awardKmTitlePlayer" style="font-weight:600;">Noch keine Lauf-Auszeichnung</div>
+      <div id="awardKmSubtitlePlayer" class="small-text"></div>
+      <div style="margin-top:8px;"></div>
+      <div id="awardStabiTitlePlayer" style="font-weight:600;">Noch keine Stabi-Auszeichnung</div>
+      <div id="awardStabiSubtitlePlayer" class="small-text"></div>
+    </div>
+
+    <!-- Avatar -->
+    <div class="card">
+      <h3>Avatar &amp; Style</h3>
+      <p class="small-text">Dein Style in der Rangliste. Manche Styles schaltest du erst mit mehr XP frei.</p>
+      <div id="avatarInfo" class="small-text"></div>
+      <div id="avatarOptions" class="avatar-options"></div>
+    </div>
+
+    <!-- Streak -->
+    <div class="card">
+      <h3>Streak &amp; Kalender</h3>
+      <div id="streakText" class="small-text">Noch keine Einträge.</div>
+      <div id="bestStreakText" class="small-text"></div>
+      <div id="calendarMonthLabel" style="margin-top:8px; font-weight:600;"></div>
+      <div id="calendarGrid" class="calendar-grid"></div>
+    </div>
+
+    <!-- Rangliste -->
+    <div class="card">
+      <div class="row-between">
+        <h3 style="margin:0;">Rangliste</h3>
+        <button id="refreshBtn" class="secondary small" style="margin-top:0;">Aktualisieren</button>
+      </div>
+      <table>
+        <thead><tr><th>Platz</th><th>Spieler</th><th>km</th><th>Stabi</th><th>XP</th></tr></thead>
+        <tbody id="leaderboardBody"></tbody>
+      </table>
+      <p class="small-text">Dein Name ist markiert – jage die anderen Panthers in der Tabelle.</p>
+    </div>
+
+    <!-- Aktivitäts-Feed -->
+    <div class="card">
+      <div class="row-between">
+        <h3 style="margin:0;">Aktivitäts-Feed</h3>
+        <button id="refreshFeedBtn" class="secondary small" style="margin-top:0;">Aktualisieren</button>
+      </div>
+      <p class="small-text">Die letzten Läufe und Stabi-Einheiten der Mannschaft.</p>
+      <div id="activityFeed"></div>
+    </div>
+
+    <!-- Duelle -->
+    <div class="card">
+      <h3>Deine Duelle</h3>
+      <p class="small-text">Ein Duell darf maximal 7 Tage dauern und endet spätestens am 01.02.2027.</p>
+
+      <h4>Duell starten</h4>
+      <label for="duelOpponentSelect">Gegner auswählen</label>
+      <select id="duelOpponentSelect"></select>
+
+      <label for="duelTypePlayerInput">Disziplin</label>
+      <select id="duelTypePlayerInput">
+        <option value="km">Kilometer</option>
+        <option value="stabi">Stabi-Einheiten</option>
+      </select>
+
+      <label for="duelRewardInput">Belohnung (optional)</label>
+      <input type="text" id="duelRewardInput" maxlength="100" placeholder="z.B. Getränk, Süßigkeit, Extra-Pass">
+
+      <label for="duelEndPlayerInput">Enddatum (max. 7 Tage ab heute, spätestens 01.02.2027)</label>
+      <input type="date" id="duelEndPlayerInput">
+
+      <button id="duelCreateBtn">Duell-Anfrage senden</button>
+      <div id="duelPlayerMessage" class="small-text"></div>
+
+      <hr>
+      <h4>Offene Duell-Anfragen an dich</h4>
+      <div id="duelRequestsContainer" class="small-text">Keine offenen Anfragen.</div>
+
+      <hr>
+      <h4>Aktive und beendete Duelle</h4>
+      <div id="duelContainer" class="small-text">Keine Duelle.</div>
+    </div>
+
+    <!-- Meine Einträge -->
+    <div class="card">
+      <h3>Meine Einträge</h3>
+      <p class="small-text">Falsch eingetragen? Hier kannst du einen Eintrag wieder löschen.</p>
+      <table>
+        <thead><tr><th>Datum</th><th>Typ</th><th>Wert</th><th>Kommentar</th><th></th></tr></thead>
+        <tbody id="myEntriesBody"></tbody>
+      </table>
+    </div>
+
+  </div><!-- /appView -->
+
+  <!-- ========== COACH-ANSICHT ========== -->
+  <div id="coachView" style="display:none;">
+
+    <div class="card">
+      <div class="row-between">
+        <div class="header-bar" style="margin-bottom:0;">
+          <img src="svtillmitsch-logo.png" alt="SV Tillmitsch Logo" class="logo" onerror="this.style.display='none'">
+          <div>
+            <div class="header-title" style="font-size:1.1rem;">Coach-Bereich</div>
+            <div id="coachNameLabel" class="header-subtitle"></div>
+          </div>
+        </div>
+        <button id="coachBackBtn" class="secondary small" style="margin-top:0;">Abmelden</button>
+      </div>
+      <hr>
+
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button id="coachRefreshBtn" class="secondary small" style="margin-top:0;">Spieler aktualisieren</button>
+        <button id="coachExportBtn" class="secondary small" style="margin-top:0;">CSV exportieren</button>
+      </div>
+
+      <h3 style="margin-top:14px;">Spieler (25 Codes)</h3>
+      <div id="coachSummary" class="small-text"></div>
+      <table>
+        <thead>
+          <tr><th>Code</th><th>Name</th><th>km</th><th>Stabi</th><th>XP</th><th>Aktionen</th></tr>
+        </thead>
+        <tbody id="coachPlayersBody"></tbody>
+      </table>
+      <div id="coachActionMessage" class="small-text"></div>
+    </div>
+
+    <div id="coachEntriesCard" class="card" style="display:none;">
+      <h3>Einträge bearbeiten</h3>
+      <div id="coachEntriesTitle" class="small-text"></div>
+      <table>
+        <thead><tr><th>Datum</th><th>Typ</th><th>Wert</th><th>Kommentar</th><th>⚠</th><th>Aktionen</th></tr></thead>
+        <tbody id="coachEntriesBody"></tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <h3>Challenge einstellen (pro Spieler – km)</h3>
+      <div class="flex-row">
+        <div class="flex-grow">
+          <label for="challengeTitleInput">Titel</label>
+          <input type="text" id="challengeTitleInput" placeholder="z.B. Wochen-Challenge 1">
+        </div>
+        <div>
+          <label for="challengeTargetKmInput">Ziel (km pro Spieler)</label>
+          <input type="number" id="challengeTargetKmInput" step="0.1" style="max-width:140px;">
+        </div>
+      </div>
+      <div class="flex-row">
+        <div class="flex-grow">
+          <label for="challengeStartInput">Start-Datum</label>
+          <input type="date" id="challengeStartInput">
+        </div>
+        <div class="flex-grow">
+          <label for="challengeEndInput">End-Datum</label>
+          <input type="date" id="challengeEndInput">
+        </div>
+      </div>
+      <button id="challengeSaveBtn" class="secondary small">Challenge speichern</button>
+      <button id="challengeLoadBtn" class="secondary small">Challenge laden</button>
+      <div id="coachChallengeSummary" class="small-text"></div>
+    </div>
+
+    <div class="card">
+      <h3>Team Quest einstellen</h3>
+      <p class="small-text">Gemeinsames Ziel für die ganze Mannschaft (Kilometer oder Stabi). Wird allen Spielern angezeigt.</p>
+      <label for="teamQuestTitleInput">Titel</label>
+      <input type="text" id="teamQuestTitleInput" placeholder="z.B. 500 km bis Weihnachten">
+      <label for="teamQuestDescInput">Beschreibung</label>
+      <textarea id="teamQuestDescInput" placeholder="z.B. Gemeinsam schaffen wir 500 km!"></textarea>
+      <div class="flex-row">
+        <div class="flex-grow">
+          <label for="teamQuestTypeInput">Typ</label>
+          <select id="teamQuestTypeInput">
+            <option value="km">Kilometer (Laufen)</option>
+            <option value="stabi">Stabi-Einheiten</option>
+          </select>
+        </div>
+        <div class="flex-grow">
+          <label for="teamQuestTargetInput">Zielwert (gesamt)</label>
+          <input type="number" id="teamQuestTargetInput" step="0.1" placeholder="z.B. 500">
+        </div>
+      </div>
+      <div class="flex-row">
+        <div class="flex-grow">
+          <label for="teamQuestStartInput">Start-Datum</label>
+          <input type="date" id="teamQuestStartInput">
+        </div>
+        <div class="flex-grow">
+          <label for="teamQuestEndInput">End-Datum</label>
+          <input type="date" id="teamQuestEndInput">
+        </div>
+      </div>
+      <button id="teamQuestSaveBtn" class="secondary small">Team Quest speichern</button>
+      <button id="teamQuestLoadBtn" class="secondary small">Team Quest laden</button>
+      <div id="coachTeamQuestSummary" class="small-text"></div>
+    </div>
+
+    <div class="card">
+      <h3>Duelle anlegen (Coach)</h3>
+      <p class="small-text">1-gegen-1-Duelle auf km oder Stabi. Max. 7 Tage, spätestens bis 01.02.2027. Coach-Duelle sind sofort aktiv.</p>
+      <div class="flex-row">
+        <div class="flex-grow">
+          <label for="duelPlayerAInput">Spieler A (Code)</label>
+          <input type="text" id="duelPlayerAInput" placeholder="z.B. PANTHER-01">
+        </div>
+        <div class="flex-grow">
+          <label for="duelPlayerBInput">Spieler B (Code)</label>
+          <input type="text" id="duelPlayerBInput" placeholder="z.B. PANTHER-02">
+        </div>
+      </div>
+      <div class="flex-row">
+        <div class="flex-grow">
+          <label for="duelTypeInput">Typ</label>
+          <select id="duelTypeInput">
+            <option value="km">Kilometer</option>
+            <option value="stabi">Stabi-Einheiten</option>
+          </select>
+        </div>
+        <div class="flex-grow">
+          <label for="duelStartInput">Start-Datum</label>
+          <input type="date" id="duelStartInput">
+        </div>
+        <div class="flex-grow">
+          <label for="duelEndInput">End-Datum</label>
+          <input type="date" id="duelEndInput">
+        </div>
+      </div>
+      <button id="duelSaveBtn" class="secondary small">Duell speichern</button>
+      <div id="duelAdminMessage" class="small-text"></div>
+
+      <h4 style="margin-top:10px;">Duelle (Übersicht)</h4>
+      <div id="duelAdminList" class="small-text"></div>
+    </div>
+
+    <div class="card">
+      <h3>Auswertung Zeitraum</h3>
+      <p class="small-text">Zeitraum wählen – zeigt Kilometer und Stabi pro Spieler. Ideal für „Dezember-König“ usw.</p>
+      <div class="flex-row">
+        <div class="flex-grow">
+          <label for="evalStartInput">Von</label>
+          <input type="date" id="evalStartInput">
+        </div>
+        <div class="flex-grow">
+          <label for="evalEndInput">Bis</label>
+          <input type="date" id="evalEndInput">
+        </div>
+      </div>
+      <button id="evalRunBtn" class="secondary small">Auswertung anzeigen</button>
+      <div id="evalRangeLabel" class="small-text"></div>
+      <table>
+        <thead><tr><th>Spieler</th><th>km im Zeitraum</th><th>Stabi im Zeitraum</th></tr></thead>
+        <tbody id="evalTableBody"></tbody>
+      </table>
+      <div id="evalAwardKmText" class="small-text" style="margin-top:4px;"></div>
+      <div id="evalAwardStabiText" class="small-text" style="margin-top:2px;"></div>
+      <label for="awardTitleKmInput">Titel Laufen</label>
+      <input type="text" id="awardTitleKmInput" placeholder="z.B. Dezember Kilometer König">
+      <label for="awardTitleStabiInput">Titel Stabi</label>
+      <input type="text" id="awardTitleStabiInput" placeholder="z.B. Dezember Stabi König">
+      <button id="saveAwardBtn" class="secondary small">Auszeichnungen speichern</button>
+      <div id="awardSaveMessage" class="small-text"></div>
+    </div>
+    <div class="card">
+      <h3>Selbsttest</h3>
+      <p class="small-text">Prüft Datenbank, Sicherheitsregeln und Funktionen mit zwei Testspielern (TEST-A und TEST-B). Alle Testdaten werden danach wieder gelöscht. Dauer: etwa 20 Sekunden.</p>
+      <button id="selfTestBtn" class="secondary small">Selbsttest starten</button>
+      <div id="selfTestSummary" class="small-text" style="margin-top:8px;"></div>
+      <div id="selfTestOutput" style="margin-top:6px;"></div>
+    </div>
+  </div><!-- /coachView -->
+
+</div><!-- /container -->
+
+<script>
+/* ===================== KONFIGURATION ===================== */
+const firebaseConfig = {
+  apiKey: "AIzaSyCbPW4xmxaWt8g7lhGZocnetMAXitvmEaM",
+  authDomain: "panthers-winterchallenge-2627.firebaseapp.com",
+  projectId: "panthers-winterchallenge-2627",
+  storageBucket: "panthers-winterchallenge-2627.firebasestorage.app",
+  messagingSenderId: "1078226396683",
+  appId: "1:1078226396683:web:49bcf27d38ad89a48b890e"
+};
+
+const CHALLENGE_START = "2026-12-01";
+const CHALLENGE_END   = "2027-02-01";
+const DEFAULT_GOAL    = 80;      // km pro Kind
+const TEAM_GOAL_KM    = 2000;    // km für die ganze Mannschaft
+const VALID_YEARS     = [2012, 2013, 2014, 2015];
+const MAX_RUN_KM      = 50;      // darf nicht über dem Limit in den Firestore-Regeln liegen
+const SUSPICIOUS_KM   = 25;      // ab hier wird ein Lauf mit ⚠ markiert
+const MAX_ROUNDS      = 3;       // Stabi-Runden pro Einheit (Regeln: 1 bis 3)
+
+const MAX_DUEL_DAYS = 7;
+const MAX_PENDING_DUELS_PER_PLAYER = 3;
+
+const XP_PER_KM = 10;
+const XP_PER_STABI = 40;         // pro Runde
+
+const CACHE_MS = 120000;         // Daten anderer Spieler werden 2 Minuten zwischengespeichert (spart Datenbank-Zugriffe)
+
+// 25 Spieler-Codes: PANTHER-01 ... PANTHER-25
+const PLAYER_CODES = Array.from({length: 25}, (_, i) => "PANTHER-" + String(i + 1).padStart(2, "0"));
+
+// Trainer: PIN -> Name
+const COACHES = {
+  "483917": "Tobias Strahlhofer",
+  "726150": "Manuel Komatz-Penka",
+  "359284": "Franz Daum",
+  "614803": "Kevin Paulitsch"
+};
+
+const EXERCISES = [
+  { name: "Plank",      url: "https://www.youtube.com/watch?v=pSHjTRCQxIw" },
+  { name: "Liegestütz", url: "https://www.youtube.com/watch?v=_l3ySVKYVJ8" },
+  { name: "Kniebeugen", url: "https://www.youtube.com/watch?v=aclHkVaku9U" },
+  { name: "Seitstütz",  url: "https://www.youtube.com/watch?v=K2VljzCC16g" },
+  { name: "Crunches",   url: "https://www.youtube.com/watch?v=Xyd_fa5zoEU" },
+  { name: "Superman",   url: "https://www.youtube.com/watch?v=z6PJMT2y8GQ" },
+  { name: "Lunges",     url: "https://www.youtube.com/watch?v=QOVaHwm-Q6U" },
+  { name: "Beinheben",  url: "https://www.youtube.com/watch?v=JB2oyawG9U" }
+];
+
+const AVATAR_OPTIONS = [
+  { id: "basic",  label: "Basic",         requirement: 0,    desc: "Standard",  emoji: "" },
+  { id: "silver", label: "Silber-Frame",  requirement: 300,  desc: "ab 300 XP",  emoji: "⚪ " },
+  { id: "gold",   label: "Gold-Frame",    requirement: 800,  desc: "ab 800 XP",  emoji: "👑 " },
+  { id: "night",  label: "Night Panther", requirement: 1200, desc: "ab 1200 XP", emoji: "🌙 " }
+];
+
+/* ===================== INIT ===================== */
+firebase.initializeApp(firebaseConfig);
+const db = firebase.firestore();
+
+let currentPlayer = null;
+let currentCoachName = null;
+let currentEditPlayerCode = null;
+let currentEditPlayerName = null;
+let lastEvalAward = null;
+let playersByCode = {};
+
+const $ = id => document.getElementById(id);
+
+function esc(s) {
+  return String(s ?? "").replace(/[&<>"']/g, c => (
+    { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]
+  ));
+}
+
+function switchView(showId) {
+  ["loginView", "appView", "coachView"].forEach(id => {
+    $(id).style.display = (id === showId) ? "" : "none";
+  });
+  window.scrollTo(0, 0);
+}
+
+function nameOf(code) {
+  return (playersByCode[code] && playersByCode[code].name) || code;
+}
+
+/* ===================== ZWISCHENSPEICHER ===================== */
+const cache = new Map();
+async function cached(key, ttl, fn) {
+  const e = cache.get(key);
+  if (e && Date.now() - e.t < ttl) return e.v;
+  const v = await fn();
+  cache.set(key, { t: Date.now(), v });
+  return v;
+}
+function clearCache() { cache.clear(); }
+
+function getRunsOf(code) {
+  return cached("runs:" + code, CACHE_MS, async () => {
+    const snap = await db.collection("runs").where("playerCode", "==", code).get();
+    const list = [];
+    snap.forEach(d => {
+      const r = d.data();
+      list.push({ id: d.id, date: r.date, km: r.km || 0, comment: r.comment || "", suspicious: !!r.suspicious });
+    });
+    list.sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+    return list;
+  });
+}
+
+function getStabiOf(code) {
+  return cached("stabi:" + code, CACHE_MS, async () => {
+    const snap = await db.collection("stabiSessions").where("playerCode", "==", code).get();
+    const list = [];
+    snap.forEach(d => {
+      const s = d.data();
+      list.push({ id: d.id, date: s.date, rounds: s.rounds || 1, comment: s.comment || "" });
+    });
+    list.sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+    return list;
+  });
+}
+
+/* ===================== DATUM ===================== */
+function dateToStr(d) {
+  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+}
+function todayDateString() { return dateToStr(new Date()); }
+function addDays(str, n) {
+  const d = new Date(str + "T00:00:00");
+  d.setDate(d.getDate() + n);
+  return dateToStr(d);
+}
+function daysBetween(a, b) {
+  const ms = 24 * 60 * 60 * 1000;
+  const u1 = Date.UTC(a.getFullYear(), a.getMonth(), a.getDate());
+  const u2 = Date.UTC(b.getFullYear(), b.getMonth(), b.getDate());
+  return Math.round((u2 - u1) / ms);
+}
+function daysBetweenStr(a, b) {
+  return daysBetween(new Date(a + "T00:00:00"), new Date(b + "T00:00:00"));
+}
+function formatDateDE(str) {
+  if (!str) return "";
+  const [y, m, d] = str.split("-");
+  return `${d}.${m}.${y}`;
+}
+
+/* ===================== XP / LEVEL / BADGES ===================== */
+function getXpTier(xp) {
+  if (xp >= 800) return { emoji: "🟡", name: "Gold" };
+  if (xp >= 300) return { emoji: "⚪", name: "Silber" };
+  return { emoji: "🟤", name: "Bronze" };
+}
+
+function computeBadges(p) {
+  const km = p.totalKm || 0;
+  const stabi = p.stabiCount || 0;
+  const xp = p.xp || 0;
+  const b = [];
+  if (km >= 10)  b.push({ icon: "🏅", text: "10 km Läufer" });
+  if (km >= 25)  b.push({ icon: "🥈", text: "25 km Stark" });
+  if (km >= 50)  b.push({ icon: "🥇", text: "50 km Maschine" });
+  if (km >= 80)  b.push({ icon: "🎯", text: "80 km Ziel" });
+  if (km >= 100) b.push({ icon: "🏆", text: "100 km Legende" });
+  if (stabi >= 5)  b.push({ icon: "💪", text: "5× Stabi" });
+  if (stabi >= 10) b.push({ icon: "🔥", text: "10× Stabi Warrior" });
+  if (xp >= 500)  b.push({ icon: "📈", text: "500 XP" });
+  if (xp >= 1000) b.push({ icon: "⭐", text: "1000 XP Level Beast" });
+  return b;
+}
+
+function renderBadges(p) {
+  const c = $("badgeContainer");
+  c.innerHTML = "";
+  const badges = computeBadges(p);
+  if (!badges.length) {
+    c.innerHTML = '<div class="small-text">Noch keine Badges – weiter trainieren!</div>';
+    return;
+  }
+  badges.forEach(b => {
+    const div = document.createElement("div");
+    div.className = "badge";
+    div.innerHTML = `<span>${b.icon}</span><span>${esc(b.text)}</span>`;
+    c.appendChild(div);
+  });
+}
+
+/* ===================== AVATAR ===================== */
+function styleEmojiOf(styleId) {
+  const o = AVATAR_OPTIONS.find(a => a.id === styleId);
+  return o ? o.emoji : "";
+}
+
+function renderAvatarOptions(player) {
+  const container = $("avatarOptions");
+  const xp = player.xp || 0;
+  const style = player.avatarStyle || "basic";
+  $("avatarInfo").textContent = `Deine XP: ${xp}. Styles werden mit mehr XP freigeschaltet.`;
+  container.innerHTML = "";
+
+  AVATAR_OPTIONS.forEach(opt => {
+    const btn = document.createElement("button");
+    btn.className = "avatar-option" + (style === opt.id ? " selected" : "");
+    const locked = xp < opt.requirement;
+    if (locked) btn.classList.add("locked");
+    btn.textContent = `${opt.label}${opt.requirement > 0 ? " (" + opt.desc + ")" : ""}`;
+    if (!locked) {
+      btn.onclick = async () => {
+        try {
+          await db.collection("players").doc(player.code).update({ avatarStyle: opt.id });
+          currentPlayer.avatarStyle = opt.id;
+          await refreshDashboard();
+        } catch (e) {
+          console.error(e);
+          alert("Fehler beim Speichern des Styles.");
+        }
+      };
+    }
+    container.appendChild(btn);
+  });
+}
+
+/* ===================== STABI-PROGRAMM ===================== */
+function renderExercises() {
+  const box = $("exerciseList");
+  box.innerHTML = EXERCISES.map((ex, i) =>
+    `<div><span class="pill">${i + 1}</span> ${esc(ex.name)} – <a href="${ex.url}" target="_blank" rel="noopener">Video</a></div>`
+  ).join("");
+}
+
+/* ===================== TABS ===================== */
+document.querySelectorAll(".tab-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+    document.querySelectorAll(".tab-content").forEach(c => c.classList.remove("active"));
+    btn.classList.add("active");
+    $(btn.dataset.tab).classList.add("active");
+  });
+});
+
+/* ===================== SPIELER-LOGIN ===================== */
+async function loginWithCode() {
+  const code = $("loginCode").value.trim().toUpperCase();
+  const msg = $("loginMessage");
+  msg.textContent = "";
+
+  if (!code) { msg.textContent = "Bitte Code eingeben."; return; }
+  if (!PLAYER_CODES.includes(code)) {
+    msg.textContent = "Unbekannter Code. Bitte prüfe deinen Panther-Code.";
+    return;
+  }
+
+  try {
+    const ref = db.collection("players").doc(code);
+    const doc = await ref.get();
+
+    if (!doc.exists) {
+      const firstName = $("regName").value.trim();
+      const lastName = $("regLastName").value.trim();
+      const name = (firstName + " " + lastName).trim();
+      const year = parseInt($("regYear").value, 10);
+      if (!firstName || !lastName || !VALID_YEARS.includes(year)) {
+        $("firstLoginBox").style.display = "";
+        msg.textContent = "Neuer Code – bitte Vorname, Nachname und Jahrgang angeben und nochmal auf „Einloggen“ klicken.";
+        return;
+      }
+      const data = {
+        code, name, firstName, lastName, birthYear: year,
+        totalKm: 0, stabiCount: 0, goalKm: DEFAULT_GOAL, xp: 0, avatarStyle: "basic"
+      };
+      await ref.set(data);
+      currentPlayer = data;
+    } else {
+      currentPlayer = doc.data();
+      if (currentPlayer.xp === undefined) currentPlayer.xp = 0;
+      if (currentPlayer.goalKm === undefined) currentPlayer.goalKm = DEFAULT_GOAL;
+      if (!currentPlayer.avatarStyle) currentPlayer.avatarStyle = "basic";
+    }
+
+    localStorage.setItem("panther_code", code);
+    switchView("appView");
+    setupEntryDateInputs();
+    setupDuelEndInput();
+    renderExercises();
+    await refreshDashboard();
+  } catch (e) {
+    console.error(e);
+    msg.textContent = "Fehler bei der Anmeldung. Bitte später nochmal versuchen.";
+  }
+}
+
+$("loginBtn").onclick = loginWithCode;
+$("loginCode").addEventListener("keydown", e => { if (e.key === "Enter") loginWithCode(); });
+
+$("clearSavedBtn").onclick = () => {
+  localStorage.removeItem("panther_code");
+  $("loginMessage").textContent = "Gespeicherter Code gelöscht.";
+};
+
+$("logoutBtn").onclick = () => {
+  localStorage.removeItem("panther_code");
+  location.reload();
+};
+
+/* ===================== EINTRAGS-DATUM ===================== */
+function setupEntryDateInputs() {
+  const today = todayDateString();
+  ["runDate", "stabiDate"].forEach(id => {
+    const input = $(id);
+    input.min = CHALLENGE_START;
+    input.max = today < CHALLENGE_END ? today : CHALLENGE_END;
+    input.value = (today >= CHALLENGE_START && today <= CHALLENGE_END) ? today : "";
+  });
+
+  const notice = $("startNotice");
+  if (today < CHALLENGE_START) {
+    notice.style.display = "";
+    notice.textContent = `Die Challenge startet am ${formatDateDE(CHALLENGE_START)}. Ab dann kannst du Läufe und Stabi-Einheiten eintragen.`;
+  } else if (today > CHALLENGE_END) {
+    notice.style.display = "";
+    notice.textContent = `Die Challenge ist beendet (${formatDateDE(CHALLENGE_END)}). Es können keine Einträge mehr gemacht werden.`;
+  } else {
+    notice.style.display = "none";
+  }
+}
+
+function validateEntryDate(date) {
+  const today = todayDateString();
+  if (!date) return "Bitte ein Datum wählen.";
+  if (date < CHALLENGE_START) return `Einträge zählen erst ab ${formatDateDE(CHALLENGE_START)}.`;
+  if (date > CHALLENGE_END) return `Die Challenge endet am ${formatDateDE(CHALLENGE_END)}.`;
+  if (date > today) return "Einträge in der Zukunft sind nicht möglich.";
+  return null;
+}
+
+/* ===================== DASHBOARD ===================== */
+async function refreshDashboard() {
+  const playersSnap = await db.collection("players").get();
+  const players = [];
+  let teamKm = 0;
+  playersByCode = {};
+
+  playersSnap.forEach(d => {
+    const p = d.data();
+    if (p.xp === undefined) p.xp = 0;
+    if (p.goalKm === undefined) p.goalKm = DEFAULT_GOAL;
+    if (!p.avatarStyle) p.avatarStyle = "basic";
+    teamKm += p.totalKm || 0;
+    players.push(p);
+    playersByCode[p.code] = p;
+  });
+
+  const me = playersByCode[currentPlayer.code];
+  if (me) currentPlayer = me;
+
+  $("welcomeText").firstChild.textContent = "Servus, " + currentPlayer.name + " 🐾 ";
+  $("playerCodeLabel").textContent = "Code: " + currentPlayer.code;
+
+  const km = currentPlayer.totalKm || 0;
+  const goal = currentPlayer.goalKm || DEFAULT_GOAL;
+  const xp = currentPlayer.xp || 0;
+  const tier = getXpTier(xp);
+
+  $("playerKm").textContent = km.toFixed(1);
+  $("playerGoalKm").textContent = goal;
+  $("playerKmFill").style.width = Math.min(100, (km / goal) * 100) + "%";
+  $("playerStabiCount").textContent = currentPlayer.stabiCount || 0;
+  $("playerXp").textContent = xp;
+  $("playerLevel").textContent = Math.floor(xp / 100) + 1;
+  $("playerTierLabel").textContent = `${tier.emoji} ${tier.name}`;
+
+  $("teamKm").textContent = teamKm.toFixed(1);
+  $("teamGoalKm").textContent = TEAM_GOAL_KM;
+  $("teamKmFill").style.width = Math.min(100, (teamKm / TEAM_GOAL_KM) * 100) + "%";
+  $("personalGoalInput").value = goal;
+
+  // Rangliste
+  const sorted = players.slice().sort((a, b) => (b.totalKm || 0) - (a.totalKm || 0));
+  const suspicious = await loadSuspiciousPlayers();
+  const tbody = $("leaderboardBody");
+  tbody.innerHTML = "";
+  sorted.forEach((p, i) => {
+    const medal = i === 0 ? "🥇" : i === 1 ? "🥈" : i === 2 ? "🥉" : "";
+    const tr = document.createElement("tr");
+    if (p.code === currentPlayer.code) tr.classList.add("highlight-row");
+    tr.innerHTML = `
+      <td>${i + 1}. ${medal}</td>
+      <td>${styleEmojiOf(p.avatarStyle)}${esc(p.name)}${p.code === currentPlayer.code ? " 🐾" : ""}${suspicious.has(p.code) ? " ⚠" : ""}</td>
+      <td>${(p.totalKm || 0).toFixed(1)}</td>
+      <td>${p.stabiCount || 0}</td>
+      <td>${p.xp || 0}</td>`;
+    tbody.appendChild(tr);
+  });
+
+  renderBadges(currentPlayer);
+  renderAvatarOptions(currentPlayer);
+
+  const [myRuns, myStabi] = await Promise.all([getRunsOf(currentPlayer.code), getStabiOf(currentPlayer.code)]);
+  renderMyEntries(myRuns, myStabi);
+  renderStreakAndCalendar(myRuns, myStabi);
+  populateDuelOpponents();
+
+  await loadChallengeForPlayer(myRuns);
+  await loadTeamQuestForPlayer();
+  await loadAwardForPlayer();
+  await loadActivityFeed();
+  await loadDuelsForPlayer();
+}
+
+function loadSuspiciousPlayers() {
+  return cached("suspicious", CACHE_MS, async () => {
+    const set = new Set();
+    try {
+      const snap = await db.collection("runs").where("suspicious", "==", true).get();
+      snap.forEach(d => { if (d.data().playerCode) set.add(d.data().playerCode); });
+    } catch (e) { console.warn("suspicious:", e); }
+    return set;
+  });
+}
+
+$("refreshBtn").onclick = () => { clearCache(); refreshDashboard(); };
+
+/* ===================== PERSÖNLICHES ZIEL ===================== */
+$("savePersonalGoalBtn").onclick = async () => {
+  if (!currentPlayer) return;
+  const val = parseFloat($("personalGoalInput").value || 0);
+  if (!(val > 0) || val > 1000) { alert("Bitte ein sinnvolles km-Ziel eingeben."); return; }
+  try {
+    await db.collection("players").doc(currentPlayer.code).update({ goalKm: val });
+    currentPlayer.goalKm = val;
+    await refreshDashboard();
+  } catch (e) {
+    console.error(e);
+    alert("Fehler beim Speichern des Ziels.");
+  }
+};
+
+/* ===================== LAUF SPEICHERN ===================== */
+$("saveRunBtn").onclick = async () => {
+  if (!currentPlayer) return;
+  const msg = $("runMessage");
+  msg.textContent = "";
+
+  const date = $("runDate").value;
+  const km = parseFloat($("runKm").value || "0");
+  const time = $("runTime").value ? parseInt($("runTime").value, 10) : null;
+  const comment = $("runComment").value.trim();
+
+  const dateErr = validateEntryDate(date);
+  if (dateErr) { msg.textContent = dateErr; return; }
+  if (!(km > 0)) { msg.textContent = "Bitte Kilometer eingeben."; return; }
+  if (km > MAX_RUN_KM) { msg.textContent = `Maximal ${MAX_RUN_KM} km pro Lauf. Bitte prüfe deine Eingabe.`; return; }
+
+  const suspicious = km > SUSPICIOUS_KM;
+
+  try {
+    const batch = db.batch();
+    batch.set(db.collection("runs").doc(), {
+      playerCode: currentPlayer.code,
+      date, km,
+      time: time || null,
+      comment,
+      suspicious,
+      createdAt: firebase.firestore.FieldValue.serverTimestamp()
+    });
+    const xpGain = Math.round(km * XP_PER_KM);
+    batch.update(db.collection("players").doc(currentPlayer.code), {
+      totalKm: firebase.firestore.FieldValue.increment(km),
+      xp: firebase.firestore.FieldValue.increment(xpGain)
+    });
+    await batch.commit();
+
+    $("runKm").value = "";
+    $("runTime").value = "";
+    $("runComment").value = "";
+    msg.textContent = `Lauf gespeichert (+${km.toFixed(1)} km, +${xpGain} XP).` + (suspicious ? " (⚠ wird vom Trainer geprüft)" : "");
+    clearCache();
+    await refreshDashboard();
+  } catch (e) {
+    console.error(e);
+    msg.textContent = "Fehler beim Speichern.";
+  }
+};
+
+/* ===================== STABI SPEICHERN ===================== */
+$("saveStabiBtn").onclick = async () => {
+  if (!currentPlayer) return;
+  const msg = $("stabiMessage");
+  msg.textContent = "";
+
+  const date = $("stabiDate").value;
+  const rounds = parseInt($("stabiRounds").value || "1", 10);
+  const comment = $("stabiComment").value.trim();
+
+  const dateErr = validateEntryDate(date);
+  if (dateErr) { msg.textContent = dateErr; return; }
+  if (!(rounds >= 1 && rounds <= MAX_ROUNDS)) { msg.textContent = "Bitte 1 bis 3 Runden auswählen."; return; }
+
+  try {
+    const batch = db.batch();
+    batch.set(db.collection("stabiSessions").doc(), {
+      playerCode: currentPlayer.code,
+      date, rounds, comment,
+      createdAt: firebase.firestore.FieldValue.serverTimestamp()
+    });
+    const xpGain = rounds * XP_PER_STABI;
+    batch.update(db.collection("players").doc(currentPlayer.code), {
+      stabiCount: firebase.firestore.FieldValue.increment(1),
+      xp: firebase.firestore.FieldValue.increment(xpGain)
+    });
+    await batch.commit();
+
+    $("stabiComment").value = "";
+    msg.textContent = `Stabi gespeichert (+${rounds} Runde(n), +${xpGain} XP).`;
+    clearCache();
+    await refreshDashboard();
+  } catch (e) {
+    console.error(e);
+    msg.textContent = "Fehler beim Speichern.";
+  }
+};
+
+/* ===================== MEINE EINTRÄGE ===================== */
+function renderMyEntries(runs, stabi) {
+  const tbody = $("myEntriesBody");
+  tbody.innerHTML = "";
+  const all = [
+    ...runs.map(r => ({ type: "run", id: r.id, date: r.date, value: r.km.toFixed(1) + " km", comment: r.comment })),
+    ...stabi.map(s => ({ type: "stabi", id: s.id, date: s.date, value: s.rounds + " R.", comment: s.comment }))
+  ].sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+
+  if (!all.length) {
+    tbody.innerHTML = "<tr><td colspan='5'>Noch keine Einträge.</td></tr>";
+    return;
+  }
+  all.forEach(e => {
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td>${formatDateDE(e.date)}</td>
+      <td>${e.type === "run" ? "Lauf" : "Stabi"}</td>
+      <td>${esc(e.value)}</td>
+      <td>${esc(e.comment)}</td>
+      <td><button class="btn-mini btn-delete">Löschen</button></td>`;
+    tr.querySelector("button").onclick = async () => {
+      if (!confirm(`${e.type === "run" ? "Lauf" : "Stabi-Einheit"} vom ${formatDateDE(e.date)} wirklich löschen?`)) return;
+      try {
+        await db.collection(e.type === "run" ? "runs" : "stabiSessions").doc(e.id).delete();
+        await recalcPlayerAggregates(currentPlayer.code);
+        clearCache();
+        await refreshDashboard();
+      } catch (err) {
+        console.error(err);
+        alert("Fehler beim Löschen.");
+      }
+    };
+    tbody.appendChild(tr);
+  });
+}
+
+/* ===================== STREAK & KALENDER ===================== */
+function renderStreakAndCalendar(runs, stabi) {
+  const streakText = $("streakText");
+  const bestText = $("bestStreakText");
+  const monthLabel = $("calendarMonthLabel");
+  const grid = $("calendarGrid");
+  const headerStreak = $("headerStreak");
+
+  const now = new Date();
+  monthLabel.textContent = new Date(now.getFullYear(), now.getMonth(), 1)
+    .toLocaleDateString("de-AT", { month: "long", year: "numeric" });
+
+  const dateStrings = Array.from(new Set([...runs, ...stabi].map(r => r.date).filter(Boolean))).sort();
+  grid.innerHTML = "";
+
+  if (!dateStrings.length) {
+    streakText.textContent = "Noch keine Einträge.";
+    bestText.textContent = "";
+    headerStreak.textContent = "";
+  } else {
+    const dates = dateStrings.map(ds => new Date(ds + "T00:00:00"));
+    let best = 1, cur = 1;
+    for (let i = 1; i < dates.length; i++) {
+      if (daysBetween(dates[i - 1], dates[i]) === 1) cur++;
+      else { if (cur > best) best = cur; cur = 1; }
+    }
+    if (cur > best) best = cur;
+
+    // Streak zählt, wenn der letzte Eintrag heute oder gestern war
+    let currentStreak = 0;
+    const lastDate = dates[dates.length - 1];
+    const diffLast = daysBetween(lastDate, now);
+    if (diffLast === 0 || diffLast === 1) {
+      currentStreak = 1;
+      let last = lastDate;
+      for (let i = dates.length - 2; i >= 0; i--) {
+        if (daysBetween(dates[i], last) === 1) { currentStreak++; last = dates[i]; }
+        else break;
+      }
+    }
+    streakText.textContent = `Aktuelle Streak: ${currentStreak} Tag(e) in Folge Training.`;
+    bestText.textContent = `Bester Streak bisher: ${best} Tag(e).`;
+    headerStreak.textContent = currentStreak >= 2 ? `🔥 ${currentStreak}` : "";
+  }
+
+  const year = now.getFullYear(), month = now.getMonth();
+  const firstDay = new Date(year, month, 1);
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  const activeDays = new Set();
+  dateStrings.forEach(ds => {
+    const d = new Date(ds + "T00:00:00");
+    if (d.getFullYear() === year && d.getMonth() === month) activeDays.add(d.getDate());
+  });
+
+  ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"].forEach(w => {
+    const div = document.createElement("div");
+    div.className = "calendar-day";
+    div.style.fontWeight = "700";
+    div.textContent = w;
+    grid.appendChild(div);
+  });
+  let startIndex = firstDay.getDay();
+  if (startIndex === 0) startIndex = 7;
+  for (let i = 1; i < startIndex; i++) {
+    const e = document.createElement("div");
+    e.className = "calendar-day empty";
+    grid.appendChild(e);
+  }
+  for (let day = 1; day <= daysInMonth; day++) {
+    const div = document.createElement("div");
+    div.className = "calendar-day";
+    div.textContent = day;
+    if (activeDays.has(day)) div.classList.add("has-activity");
+    if (day === now.getDate()) div.classList.add("today");
+    grid.appendChild(div);
+  }
+}
+
+/* ===================== CHALLENGE (Spieler) ===================== */
+async function loadChallengeForPlayer(myRuns) {
+  const titleEl = $("challengeTitle");
+  const periodEl = $("challengePeriod");
+  const progEl = $("challengeProgressText");
+  const fillEl = $("challengeProgressFill");
+  const msgEl = $("challengeMessage");
+
+  titleEl.textContent = "Keine Challenge aktiv";
+  periodEl.textContent = "";
+  progEl.textContent = "";
+  fillEl.style.width = "0%";
+  msgEl.textContent = "";
+
+  try {
+    const doc = await db.collection("challenges").doc("current").get();
+    if (!doc.exists) { msgEl.textContent = "Derzeit keine Challenge eingestellt."; return; }
+    const c = doc.data();
+    titleEl.textContent = c.title || "Challenge";
+    periodEl.textContent = `Zeitraum: ${formatDateDE(c.startDate)} bis ${formatDateDE(c.endDate)}`;
+
+    const target = c.targetKm || 0;
+    if (!(target > 0)) return;
+
+    let sum = 0;
+    myRuns.forEach(r => { if (r.date >= c.startDate && r.date <= c.endDate) sum += r.km; });
+    const pct = Math.min(100, (sum / target) * 100);
+    fillEl.style.width = pct + "%";
+    progEl.textContent = `Dein Fortschritt: ${sum.toFixed(1)} / ${target.toFixed(1)} km (${pct.toFixed(0)}%)`;
+
+    const today = todayDateString();
+    if (today < c.startDate) msgEl.textContent = "Die Challenge hat noch nicht begonnen.";
+    else if (today > c.endDate) msgEl.textContent = "Diese Challenge ist beendet.";
+  } catch (e) {
+    console.error(e);
+    msgEl.textContent = "Fehler beim Laden der Challenge.";
+  }
+}
+
+/* ===================== TEAM QUEST (Spieler) ===================== */
+async function loadTeamQuestForPlayer() {
+  const titleEl = $("teamQuestTitle");
+  const descEl = $("teamQuestDesc");
+  const periodEl = $("teamQuestPeriod");
+  const progEl = $("teamQuestProgressText");
+  const fillEl = $("teamQuestProgressFill");
+  const msgEl = $("teamQuestMessage");
+
+  titleEl.textContent = "Keine Team Quest aktiv";
+  descEl.textContent = "";
+  periodEl.textContent = "";
+  progEl.textContent = "";
+  fillEl.style.width = "0%";
+  msgEl.textContent = "";
+
+  try {
+    const doc = await db.collection("teamQuests").doc("current").get();
+    if (!doc.exists) { msgEl.textContent = "Derzeit keine Team Quest eingestellt."; return; }
+    const q = doc.data();
+    titleEl.textContent = q.title || "Team Quest";
+    descEl.textContent = q.description || "";
+    periodEl.textContent = `Zeitraum: ${formatDateDE(q.startDate)} bis ${formatDateDE(q.endDate)}`;
+
+    const type = q.type || "km";
+    const target = q.targetValue || 0;
+    if (!(target > 0)) return;
+
+    const sum = await cached(`tq:${type}:${q.startDate}:${q.endDate}`, CACHE_MS, async () => {
+      let s = 0;
+      if (type === "km") {
+        const snap = await db.collection("runs").where("date", ">=", q.startDate).where("date", "<=", q.endDate).get();
+        snap.forEach(d => { s += d.data().km || 0; });
+      } else {
+        const snap = await db.collection("stabiSessions").where("date", ">=", q.startDate).where("date", "<=", q.endDate).get();
+        s = snap.size;
+      }
+      return s;
+    });
+
+    const pct = Math.min(100, (sum / target) * 100);
+    fillEl.style.width = pct + "%";
+    progEl.textContent = type === "km"
+      ? `Fortschritt Team: ${sum.toFixed(1)} / ${target.toFixed(1)} km (${pct.toFixed(0)}%)`
+      : `Fortschritt Team: ${sum} / ${target} Stabi-Einheiten (${pct.toFixed(0)}%)`;
+
+    const today = todayDateString();
+    if (today < q.startDate || today > q.endDate) msgEl.textContent = "Hinweis: Du bist außerhalb des Team-Quest-Zeitraums.";
+  } catch (e) {
+    console.error(e);
+    msgEl.textContent = "Fehler beim Laden der Team Quest.";
+  }
+}
+
+/* ===================== AUSZEICHNUNGEN (Spieler) ===================== */
+async function loadAwardForPlayer() {
+  const kmT = $("awardKmTitlePlayer"), kmS = $("awardKmSubtitlePlayer");
+  const stT = $("awardStabiTitlePlayer"), stS = $("awardStabiSubtitlePlayer");
+  kmT.textContent = "Noch keine Lauf-Auszeichnung"; kmS.textContent = "";
+  stT.textContent = "Noch keine Stabi-Auszeichnung"; stS.textContent = "";
+
+  try {
+    const doc = await db.collection("awards").doc("current").get();
+    if (!doc.exists) return;
+    const a = doc.data();
+    const range = (a.startDate && a.endDate) ? ` (${formatDateDE(a.startDate)} bis ${formatDateDE(a.endDate)})` : "";
+
+    if (a.kmWinnerName) {
+      kmT.textContent = a.kmTitle || "Kilometer König";
+      kmS.textContent = "🏆 " + a.kmWinnerName + (typeof a.kmValue === "number" ? " – " + a.kmValue.toFixed(1) + " km" : "") + range;
+    }
+    if (a.stabiWinnerName) {
+      stT.textContent = a.stabiTitle || "Stabi König";
+      stS.textContent = "💪 " + a.stabiWinnerName + (typeof a.stabiValue === "number" ? " – " + a.stabiValue + " Stabi" : "") + range;
+    }
+  } catch (e) {
+    console.error(e);
+    kmT.textContent = "Fehler beim Laden der Auszeichnungen.";
+  }
+}
+
+/* ===================== AKTIVITÄTS-FEED ===================== */
+async function loadActivityFeed() {
+  const container = $("activityFeed");
+  container.textContent = "Lade Aktivitäten ...";
+  try {
+    const items = await cached("feed", 60000, async () => {
+      const [runsSnap, stabiSnap] = await Promise.all([
+        db.collection("runs").orderBy("createdAt", "desc").limit(30).get(),
+        db.collection("stabiSessions").orderBy("createdAt", "desc").limit(30).get()
+      ]);
+      const list = [];
+      runsSnap.forEach(doc => {
+        const d = doc.data();
+        list.push({ type: "run", date: d.date, t: d.createdAt ? d.createdAt.toMillis() : 0, playerCode: d.playerCode, km: d.km || 0, comment: d.comment || "", suspicious: !!d.suspicious });
+      });
+      stabiSnap.forEach(doc => {
+        const d = doc.data();
+        list.push({ type: "stabi", date: d.date, t: d.createdAt ? d.createdAt.toMillis() : 0, playerCode: d.playerCode, rounds: d.rounds || 1, comment: d.comment || "" });
+      });
+      list.sort((a, b) => b.t - a.t);
+      return list.slice(0, 30);
+    });
+
+    container.innerHTML = "";
+    if (!items.length) { container.textContent = "Noch keine Einträge."; return; }
+
+    items.forEach(it => {
+      const div = document.createElement("div");
+      div.className = "activity-item";
+      const main = it.type === "run"
+        ? `<strong>${esc(nameOf(it.playerCode))}</strong> – ${it.km.toFixed(1)} km${it.suspicious ? " ⚠" : ""}`
+        : `<strong>${esc(nameOf(it.playerCode))}</strong> – Stabi (${it.rounds} Runde(n))`;
+      div.innerHTML = `
+        <div class="activity-main"><div>${main}</div><div>${formatDateDE(it.date)}</div></div>
+        <div class="activity-type">${it.type === "run" ? "Lauf" : "Stabi"}${it.comment ? " – " + esc(it.comment) : ""}</div>`;
+      container.appendChild(div);
+    });
+  } catch (e) {
+    console.error(e);
+    container.textContent = "Fehler beim Laden.";
+  }
+}
+$("refreshFeedBtn").onclick = () => { cache.delete("feed"); loadActivityFeed(); };
+
+/* ===================== AGGREGATE NEU BERECHNEN ===================== */
+async function recalcPlayerAggregates(code) {
+  const [runsSnap, stSnap] = await Promise.all([
+    db.collection("runs").where("playerCode", "==", code).get(),
+    db.collection("stabiSessions").where("playerCode", "==", code).get()
+  ]);
+  let totalKm = 0, stabiCount = 0, xp = 0;
+  runsSnap.forEach(d => {
+    const km = d.data().km || 0;
+    totalKm += km;
+    xp += Math.round(km * XP_PER_KM);
+  });
+  stSnap.forEach(d => {
+    stabiCount += 1;
+    xp += (d.data().rounds || 1) * XP_PER_STABI;
+  });
+  await db.collection("players").doc(code).update({ totalKm, stabiCount, xp });
+}
+
+async function deleteRefsInBatches(refs) {
+  for (let i = 0; i < refs.length; i += 400) {
+    const batch = db.batch();
+    refs.slice(i, i + 400).forEach(r => batch.delete(r));
+    await batch.commit();
+  }
+}
+
+/* ===================== DUELLE (Spieler) ===================== */
+function setupDuelEndInput() {
+  const input = $("duelEndPlayerInput");
+  const today = todayDateString();
+  const start = today > CHALLENGE_START ? today : CHALLENGE_START;
+  if (start > CHALLENGE_END) {
+    input.disabled = true;
+    input.value = "";
+    return;
+  }
+  const plus6 = addDays(start, MAX_DUEL_DAYS - 1);
+  const maxDate = plus6 < CHALLENGE_END ? plus6 : CHALLENGE_END;
+  input.disabled = false;
+  input.min = start;
+  input.max = maxDate;
+  if (!input.value || input.value < start || input.value > maxDate) input.value = maxDate;
+}
+
+function populateDuelOpponents() {
+  const sel = $("duelOpponentSelect");
+  const prev = sel.value;
+  sel.innerHTML = "";
+  Object.values(playersByCode)
+    .filter(p => p.code !== currentPlayer.code)
+    .sort((a, b) => (a.name || "").localeCompare(b.name || ""))
+    .forEach(p => {
+      const opt = document.createElement("option");
+      opt.value = p.code;
+      opt.textContent = p.name;
+      sel.appendChild(opt);
+    });
+  if (prev) sel.value = prev;
+}
+
+async function fetchMyDuels() {
+  const [snapA, snapB] = await Promise.all([
+    db.collection("duels").where("playerA", "==", currentPlayer.code).get(),
+    db.collection("duels").where("playerB", "==", currentPlayer.code).get()
+  ]);
+  const list = [];
+  snapA.forEach(d => list.push({ id: d.id, ref: d.ref, ...d.data() }));
+  snapB.forEach(d => list.push({ id: d.id, ref: d.ref, ...d.data() }));
+  return list;
+}
+
+async function duelValue(code, type, start, end) {
+  if (type === "km") {
+    const runs = await getRunsOf(code);
+    return runs.filter(r => r.date >= start && r.date <= end).reduce((s, r) => s + r.km, 0);
+  }
+  const stabi = await getStabiOf(code);
+  return stabi.filter(s => s.date >= start && s.date <= end).length;
+}
+
+$("duelCreateBtn").onclick = async () => {
+  if (!currentPlayer) return;
+  const msg = $("duelPlayerMessage");
+  msg.textContent = "";
+
+  const opponent = $("duelOpponentSelect").value;
+  const type = $("duelTypePlayerInput").value;
+  const reward = $("duelRewardInput").value.trim();
+  const end = $("duelEndPlayerInput").value;
+  const today = todayDateString();
+  const start = today > CHALLENGE_START ? today : CHALLENGE_START;
+
+  if (!opponent || !end) { msg.textContent = "Bitte Gegner und Enddatum wählen."; return; }
+  if (end > CHALLENGE_END) { msg.textContent = `Das Enddatum darf nicht nach dem ${formatDateDE(CHALLENGE_END)} liegen.`; return; }
+  if (end < start) { msg.textContent = "Das Enddatum liegt zu früh."; return; }
+  if (daysBetweenStr(start, end) >= MAX_DUEL_DAYS) { msg.textContent = `Ein Duell darf maximal ${MAX_DUEL_DAYS} Tage dauern.`; return; }
+
+  try {
+    const mine = await fetchMyDuels();
+    const open = mine.filter(d => (d.status === "pending" || d.status === "active") && d.endDate >= today).length;
+    if (open >= MAX_PENDING_DUELS_PER_PLAYER) {
+      msg.textContent = `Du kannst maximal ${MAX_PENDING_DUELS_PER_PLAYER} offene oder aktive Duelle haben.`;
+      return;
+    }
+
+    await db.collection("duels").add({
+      playerA: currentPlayer.code,
+      playerB: opponent,
+      type, reward,
+      startDate: start,
+      endDate: end,
+      status: "pending",
+      createdBy: "player",
+      createdAt: firebase.firestore.FieldValue.serverTimestamp()
+    });
+    msg.textContent = "Duell-Anfrage gesendet.";
+    $("duelRewardInput").value = "";
+    await loadDuelsForPlayer();
+  } catch (e) {
+    console.error(e);
+    msg.textContent = "Fehler beim Senden der Anfrage.";
+  }
+};
+
+async function loadDuelsForPlayer() {
+  const reqBox = $("duelRequestsContainer");
+  const box = $("duelContainer");
+  reqBox.textContent = "Lade ...";
+  box.textContent = "Lade ...";
+
+  try {
+    const today = todayDateString();
+    const duels = (await fetchMyDuels()).sort((a, b) => (b.startDate || "").localeCompare(a.startDate || ""));
+
+    // Offene Anfragen an mich
+    const incoming = duels.filter(d => d.playerB === currentPlayer.code && d.status === "pending" && d.endDate >= today);
+    reqBox.innerHTML = "";
+    if (!incoming.length) {
+      reqBox.textContent = "Keine offenen Anfragen.";
+    } else {
+      incoming.forEach(d => {
+        const div = document.createElement("div");
+        div.className = "duel-card";
+        div.innerHTML = `
+          <div class="duel-vs">${esc(nameOf(d.playerA))} fordert dich heraus (${d.type === "km" ? "km" : "Stabi"})</div>
+          <div class="small-text">Ende: ${formatDateDE(d.endDate)}${d.reward ? " – Einsatz: " + esc(d.reward) : ""}</div>
+          <button class="btn-mini btn-edit">Annehmen</button>
+          <button class="btn-mini btn-delete">Ablehnen</button>`;
+        const [acceptBtn, denyBtn] = div.querySelectorAll("button");
+        acceptBtn.onclick = async () => {
+          try { await d.ref.update({ status: "active" }); await loadDuelsForPlayer(); }
+          catch (e) { console.error(e); alert("Fehler beim Annehmen."); }
+        };
+        denyBtn.onclick = async () => {
+          try { await d.ref.update({ status: "rejected" }); await loadDuelsForPlayer(); }
+          catch (e) { console.error(e); alert("Fehler beim Ablehnen."); }
+        };
+        reqBox.appendChild(div);
+      });
+    }
+
+    // Meine Duelle (ohne abgelehnte, ohne abgelaufene unbeantwortete Anfragen)
+    const shown = duels.filter(d =>
+      (d.status === "active" || d.status === "finished") ||
+      (d.status === "pending" && d.endDate >= today)
+    );
+    box.innerHTML = "";
+    if (!shown.length) { box.textContent = "Keine Duelle."; return; }
+
+    for (const d of shown) {
+      const iAmA = d.playerA === currentPlayer.code;
+      const oppCode = iAmA ? d.playerB : d.playerA;
+      const [aVal, bVal] = await Promise.all([
+        duelValue(d.playerA, d.type, d.startDate, d.endDate),
+        duelValue(d.playerB, d.type, d.startDate, d.endDate)
+      ]);
+      const myVal = iAmA ? aVal : bVal;
+      const oppVal = iAmA ? bVal : aVal;
+      const fmt = v => d.type === "km" ? v.toFixed(1) : v;
+
+      let statusText = "Ausstehend";
+      if (d.status === "active" || d.status === "finished") {
+        if (d.endDate < today || d.status === "finished") {
+          statusText = myVal > oppVal ? "Beendet – Sieg 🏆" : myVal < oppVal ? "Beendet – Niederlage" : "Beendet – Unentschieden";
+        } else {
+          statusText = "Aktiv";
+        }
+      }
+
+      const div = document.createElement("div");
+      div.className = "duel-card";
+      div.innerHTML = `
+        <div class="duel-vs">${esc(nameOf(d.playerA))} vs ${esc(nameOf(d.playerB))} (${d.type === "km" ? "km" : "Stabi"})</div>
+        <div>Du: ${fmt(myVal)} – ${esc(nameOf(oppCode))}: ${fmt(oppVal)}</div>
+        <div class="small-text">${formatDateDE(d.startDate)} bis ${formatDateDE(d.endDate)} – ${statusText}${d.reward ? " – Einsatz: " + esc(d.reward) : ""}</div>`;
+      box.appendChild(div);
+    }
+  } catch (e) {
+    console.error(e);
+    reqBox.textContent = "Fehler beim Laden.";
+    box.textContent = "Fehler beim Laden.";
+  }
+}
+
+/* ===================== COACH-LOGIN ===================== */
+function coachLogin() {
+  const pin = $("coachPin").value.trim();
+  const msg = $("coachLoginMessage");
+  msg.textContent = "";
+
+  if (!Object.prototype.hasOwnProperty.call(COACHES, pin)) {
+    msg.textContent = "Falscher PIN.";
+    return;
+  }
+  currentCoachName = COACHES[pin];
+  $("coachNameLabel").textContent = `Eingeloggt als ${currentCoachName}`;
+  $("coachPin").value = "";
+  switchView("coachView");
+
+  loadCoachPlayers();
+  loadChallengeCoach();
+  loadTeamQuestCoach();
+  loadDuelsAdmin();
+}
+
+$("coachLoginBtn").onclick = coachLogin;
+$("coachPin").addEventListener("keydown", e => { if (e.key === "Enter") coachLogin(); });
+
+$("coachBackBtn").onclick = () => {
+  currentCoachName = null;
+  $("coachEntriesCard").style.display = "none";
+  switchView("loginView");
+};
+
+/* ===================== COACH: SPIELERLISTE ===================== */
+async function loadCoachPlayers() {
+  const tbody = $("coachPlayersBody");
+  $("coachActionMessage").textContent = "";
+  tbody.innerHTML = "<tr><td colspan='6'>Lade Spieler ...</td></tr>";
+
+  try {
+    const snap = await db.collection("players").get();
+    playersByCode = {};
+    snap.forEach(d => { const p = d.data(); playersByCode[p.code] = p; });
+
+    let registered = 0, teamKm = 0;
+    tbody.innerHTML = "";
+
+    PLAYER_CODES.forEach(code => {
+      const p = playersByCode[code];
+      const tr = document.createElement("tr");
+      if (!p) {
+        tr.className = "muted-row";
+        tr.innerHTML = `<td>${code}</td><td colspan="5">noch nicht registriert</td>`;
+      } else {
+        registered++;
+        teamKm += p.totalKm || 0;
+        tr.innerHTML = `
+          <td>${esc(code)}</td>
+          <td>${esc(p.name)}<br><span class="small-text">Jg. ${esc(p.birthYear)}</span></td>
+          <td>${(p.totalKm || 0).toFixed(1)}</td>
+          <td>${p.stabiCount || 0}</td>
+          <td>${p.xp || 0}</td>
+          <td>
+            <button class="btn-mini btn-details">Details</button>
+            <button class="btn-mini btn-reset">Reset</button>
+            <button class="btn-mini btn-delete">Löschen</button>
+          </td>`;
+        tr.querySelector(".btn-details").onclick = () => showPlayerEntries(code, p.name);
+        tr.querySelector(".btn-reset").onclick = () => resetPlayer(code, p.name);
+        tr.querySelector(".btn-delete").onclick = () => deletePlayer(code, p.name);
+      }
+      tbody.appendChild(tr);
+    });
+
+    $("coachSummary").textContent =
+      `${registered} von ${PLAYER_CODES.length} Codes registriert · Team: ${teamKm.toFixed(1)} / ${TEAM_GOAL_KM} km`;
+  } catch (e) {
+    console.error(e);
+    tbody.innerHTML = "<tr><td colspan='6'>Fehler beim Laden.</td></tr>";
+  }
+}
+$("coachRefreshBtn").onclick = () => { clearCache(); loadCoachPlayers(); loadDuelsAdmin(); };
+
+async function playerEntryRefs(code) {
+  const [runsSnap, stSnap] = await Promise.all([
+    db.collection("runs").where("playerCode", "==", code).get(),
+    db.collection("stabiSessions").where("playerCode", "==", code).get()
+  ]);
+  return [...runsSnap.docs.map(d => d.ref), ...stSnap.docs.map(d => d.ref)];
+}
+
+async function resetPlayer(code, name) {
+  if (!confirm(`Km, Stabi und XP für ${name} (${code}) zurücksetzen und alle Einträge löschen?`)) return;
+  try {
+    await deleteRefsInBatches(await playerEntryRefs(code));
+    await db.collection("players").doc(code).update({ totalKm: 0, stabiCount: 0, xp: 0 });
+    clearCache();
+    $("coachActionMessage").textContent = "Reset durchgeführt.";
+    await loadCoachPlayers();
+  } catch (e) {
+    console.error(e);
+    $("coachActionMessage").textContent = "Fehler beim Reset.";
+  }
+}
+
+async function deletePlayer(code, name) {
+  if (!confirm(`Spieler ${name} (${code}) komplett löschen (inkl. aller Einträge)? Der Code kann danach neu registriert werden.`)) return;
+  try {
+    const refs = await playerEntryRefs(code);
+    refs.push(db.collection("players").doc(code));
+    await deleteRefsInBatches(refs);
+    clearCache();
+    $("coachActionMessage").textContent = "Spieler gelöscht.";
+    $("coachEntriesCard").style.display = "none";
+    await loadCoachPlayers();
+  } catch (e) {
+    console.error(e);
+    $("coachActionMessage").textContent = "Fehler beim Löschen.";
+  }
+}
+
+/* ===================== COACH: EINTRÄGE ===================== */
+async function showPlayerEntries(code, name) {
+  currentEditPlayerCode = code;
+  currentEditPlayerName = name;
+  $("coachEntriesTitle").textContent = `Einträge von ${name} (${code})`;
+  $("coachEntriesCard").style.display = "";
+  const tbody = $("coachEntriesBody");
+  tbody.innerHTML = "<tr><td colspan='6'>Lade Einträge ...</td></tr>";
+
+  try {
+    const [runsSnap, stSnap] = await Promise.all([
+      db.collection("runs").where("playerCode", "==", code).get(),
+      db.collection("stabiSessions").where("playerCode", "==", code).get()
+    ]);
+    const entries = [];
+    runsSnap.forEach(d => {
+      const r = d.data();
+      entries.push({ id: d.id, type: "run", date: r.date, value: r.km || 0, comment: r.comment || "", suspicious: !!r.suspicious });
+    });
+    stSnap.forEach(d => {
+      const s = d.data();
+      entries.push({ id: d.id, type: "stabi", date: s.date, value: s.rounds || 1, comment: s.comment || "", suspicious: false });
+    });
+    entries.sort((a, b) => (a.date || "").localeCompare(b.date || ""));
+
+    tbody.innerHTML = "";
+    if (!entries.length) { tbody.innerHTML = "<tr><td colspan='6'>Keine Einträge.</td></tr>"; return; }
+
+    entries.forEach(e => {
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td>${formatDateDE(e.date)}</td>
+        <td>${e.type === "run" ? "Lauf" : "Stabi"}</td>
+        <td>${e.type === "run" ? e.value.toFixed(1) + " km" : e.value + " R."}</td>
+        <td>${esc(e.comment)}</td>
+        <td>${e.suspicious ? "⚠" : ""}</td>
+        <td>
+          <button class="btn-mini btn-edit">Bearbeiten</button>
+          <button class="btn-mini btn-delete">Löschen</button>
+        </td>`;
+      tr.querySelector(".btn-edit").onclick = () => editEntry(e);
+      tr.querySelector(".btn-delete").onclick = async () => {
+        if (!confirm("Eintrag wirklich löschen?")) return;
+        try {
+          await db.collection(e.type === "run" ? "runs" : "stabiSessions").doc(e.id).delete();
+          await recalcPlayerAggregates(code);
+          clearCache();
+          await showPlayerEntries(code, name);
+          await loadCoachPlayers();
+        } catch (err) {
+          console.error(err);
+          alert("Fehler beim Löschen.");
+        }
+      };
+      tbody.appendChild(tr);
+    });
+  } catch (e) {
+    console.error(e);
+    tbody.innerHTML = "<tr><td colspan='6'>Fehler beim Laden.</td></tr>";
+  }
+}
+
+async function editEntry(entry) {
+  const isRun = entry.type === "run";
+
+  const newDate = prompt("Datum (JJJJ-MM-TT)", entry.date || todayDateString());
+  if (!newDate) return;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(newDate)) { alert("Bitte das Datum im Format JJJJ-MM-TT eingeben."); return; }
+
+  const valStr = prompt(isRun ? "Kilometer (z.B. 4.5)" : "Runden (1 bis 3)", String(entry.value));
+  if (valStr === null) return;
+  const cleaned = valStr.replace(",", ".");
+  const value = isRun ? parseFloat(cleaned) : parseInt(cleaned, 10);
+
+  if (isRun && (!(value > 0) || value > MAX_RUN_KM)) { alert(`Kilometer müssen zwischen 0 und ${MAX_RUN_KM} liegen.`); return; }
+  if (!isRun && !(value >= 1 && value <= MAX_ROUNDS)) { alert("Runden müssen zwischen 1 und 3 liegen."); return; }
+
+  const commentPrompt = prompt("Kommentar (optional)", entry.comment || "");
+  const comment = commentPrompt === null ? entry.comment : commentPrompt;
+
+  const update = { date: newDate, comment };
+  if (isRun) { update.km = value; update.suspicious = value > SUSPICIOUS_KM; }
+  else { update.rounds = value; }
+
+  try {
+    await db.collection(isRun ? "runs" : "stabiSessions").doc(entry.id).update(update);
+    await recalcPlayerAggregates(currentEditPlayerCode);
+    clearCache();
+    await showPlayerEntries(currentEditPlayerCode, currentEditPlayerName);
+    await loadCoachPlayers();
+  } catch (e) {
+    console.error(e);
+    alert("Fehler beim Speichern der Änderung.");
+  }
+}
+
+/* ===================== COACH: CSV ===================== */
+$("coachExportBtn").onclick = async () => {
+  try {
+    const snap = await db.collection("players").get();
+    const list = [];
+    snap.forEach(d => list.push(d.data()));
+    list.sort((a, b) => (a.code || "").localeCompare(b.code || ""));
+
+    const rows = [["Code", "Name", "Jahrgang", "Km", "Stabi", "XP"]];
+    list.forEach(p => rows.push([p.code || "", p.name || "", p.birthYear || "", (p.totalKm || 0).toFixed(1), p.stabiCount || 0, p.xp || 0]));
+
+    const csv = "\uFEFF" + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(";")).join("\n");
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "panther_challenge_spieler.csv";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  } catch (e) {
+    console.error(e);
+    $("coachActionMessage").textContent = "Fehler beim CSV-Export.";
+  }
+};
+
+/* ===================== COACH: CHALLENGE ===================== */
+$("challengeSaveBtn").onclick = async () => {
+  const title = $("challengeTitleInput").value.trim();
+  const targetKm = parseFloat($("challengeTargetKmInput").value || "0");
+  const startDate = $("challengeStartInput").value;
+  const endDate = $("challengeEndInput").value;
+  const out = $("coachChallengeSummary");
+
+  if (!title || !(targetKm > 0) || !startDate || !endDate) { out.textContent = "Bitte Titel, Ziel und Zeitraum ausfüllen."; return; }
+  if (endDate < startDate) { out.textContent = "Das Enddatum liegt vor dem Startdatum."; return; }
+  try {
+    await db.collection("challenges").doc("current").set({ title, targetKm, startDate, endDate });
+    out.textContent = `Challenge gespeichert: „${title}“ (${formatDateDE(startDate)} bis ${formatDateDE(endDate)}, Ziel: ${targetKm} km pro Spieler).`;
+  } catch (e) {
+    console.error(e);
+    out.textContent = "Fehler beim Speichern.";
+  }
+};
+
+async function loadChallengeCoach() {
+  const out = $("coachChallengeSummary");
+  out.textContent = "";
+  try {
+    const doc = await db.collection("challenges").doc("current").get();
+    if (!doc.exists) { out.textContent = "Keine Challenge gespeichert."; return; }
+    const c = doc.data();
+    $("challengeTitleInput").value = c.title || "";
+    $("challengeTargetKmInput").value = c.targetKm || "";
+    $("challengeStartInput").value = c.startDate || "";
+    $("challengeEndInput").value = c.endDate || "";
+    out.textContent = `Aktive Challenge: „${c.title}“ – Ziel: ${c.targetKm} km (${formatDateDE(c.startDate)} bis ${formatDateDE(c.endDate)}).`;
+  } catch (e) {
+    console.error(e);
+    out.textContent = "Fehler beim Laden.";
+  }
+}
+$("challengeLoadBtn").onclick = loadChallengeCoach;
+
+/* ===================== COACH: TEAM QUEST ===================== */
+$("teamQuestSaveBtn").onclick = async () => {
+  const title = $("teamQuestTitleInput").value.trim();
+  const description = $("teamQuestDescInput").value.trim();
+  const type = $("teamQuestTypeInput").value;
+  const targetValue = parseFloat($("teamQuestTargetInput").value || "0");
+  const startDate = $("teamQuestStartInput").value;
+  const endDate = $("teamQuestEndInput").value;
+  const out = $("coachTeamQuestSummary");
+
+  if (!title || !(targetValue > 0) || !startDate || !endDate) { out.textContent = "Bitte Titel, Ziel und Zeitraum ausfüllen."; return; }
+  if (endDate < startDate) { out.textContent = "Das Enddatum liegt vor dem Startdatum."; return; }
+  try {
+    await db.collection("teamQuests").doc("current").set({ title, description, type, targetValue, startDate, endDate });
+    clearCache();
+    out.textContent = `Team Quest gespeichert: „${title}“ (${formatDateDE(startDate)} bis ${formatDateDE(endDate)}, Ziel: ${targetValue} ${type === "km" ? "km" : "Stabi"}).`;
+  } catch (e) {
+    console.error(e);
+    out.textContent = "Fehler beim Speichern.";
+  }
+};
+
+async function loadTeamQuestCoach() {
+  const out = $("coachTeamQuestSummary");
+  out.textContent = "";
+  try {
+    const doc = await db.collection("teamQuests").doc("current").get();
+    if (!doc.exists) { out.textContent = "Keine Team Quest gespeichert."; return; }
+    const q = doc.data();
+    $("teamQuestTitleInput").value = q.title || "";
+    $("teamQuestDescInput").value = q.description || "";
+    $("teamQuestTypeInput").value = q.type || "km";
+    $("teamQuestTargetInput").value = q.targetValue || "";
+    $("teamQuestStartInput").value = q.startDate || "";
+    $("teamQuestEndInput").value = q.endDate || "";
+    out.textContent = `Aktive Team Quest: „${q.title}“ – Ziel: ${q.targetValue} (${q.type === "stabi" ? "Stabi" : "km"}), ${formatDateDE(q.startDate)} bis ${formatDateDE(q.endDate)}.`;
+  } catch (e) {
+    console.error(e);
+    out.textContent = "Fehler beim Laden.";
+  }
+}
+$("teamQuestLoadBtn").onclick = loadTeamQuestCoach;
+
+/* ===================== COACH: DUELLE ===================== */
+$("duelSaveBtn").onclick = async () => {
+  const a = $("duelPlayerAInput").value.trim().toUpperCase();
+  const b = $("duelPlayerBInput").value.trim().toUpperCase();
+  const type = $("duelTypeInput").value;
+  const start = $("duelStartInput").value;
+  const end = $("duelEndInput").value;
+  const msg = $("duelAdminMessage");
+  msg.textContent = "";
+
+  if (!a || !b || !start || !end) { msg.textContent = "Bitte beide Spieler und den Zeitraum angeben."; return; }
+  if (a === b) { msg.textContent = "Spieler A und B müssen verschieden sein."; return; }
+  if (!PLAYER_CODES.includes(a) || !PLAYER_CODES.includes(b)) { msg.textContent = "Unbekannter Spieler-Code."; return; }
+  if (end < start) { msg.textContent = "Das Enddatum liegt vor dem Startdatum."; return; }
+  if (end > CHALLENGE_END) { msg.textContent = `Das Enddatum darf nicht nach dem ${formatDateDE(CHALLENGE_END)} liegen.`; return; }
+  if (daysBetweenStr(start, end) >= MAX_DUEL_DAYS) { msg.textContent = `Duelle dauern maximal ${MAX_DUEL_DAYS} Tage.`; return; }
+
+  try {
+    await db.collection("duels").add({
+      playerA: a, playerB: b, type,
+      startDate: start, endDate: end,
+      status: "active", reward: "", createdBy: "coach",
+      createdAt: firebase.firestore.FieldValue.serverTimestamp()
+    });
+    msg.textContent = "Duell gespeichert.";
+    await loadDuelsAdmin();
+  } catch (e) {
+    console.error(e);
+    msg.textContent = "Fehler beim Speichern.";
+  }
+};
+
+async function loadDuelsAdmin() {
+  const listEl = $("duelAdminList");
+  listEl.textContent = "Lade Duelle ...";
+  try {
+    if (!Object.keys(playersByCode).length) {
+      const ps = await db.collection("players").get();
+      ps.forEach(d => { const p = d.data(); playersByCode[p.code] = p; });
+    }
+    const snap = await db.collection("duels").orderBy("startDate", "desc").get();
+    if (snap.empty) { listEl.textContent = "Keine Duelle."; return; }
+    listEl.innerHTML = "";
+    snap.forEach(doc => {
+      const d = doc.data();
+      const div = document.createElement("div");
+      div.className = "duel-card";
+      div.innerHTML = `
+        <div><strong>${esc(nameOf(d.playerA))}</strong> vs <strong>${esc(nameOf(d.playerB))}</strong> (${d.type === "km" ? "km" : "Stabi"})</div>
+        <div class="small-text">${formatDateDE(d.startDate)} bis ${formatDateDE(d.endDate)} – Status: ${esc(d.status || "?")}</div>
+        <button class="btn-mini btn-delete">Löschen</button>`;
+      div.querySelector("button").onclick = async () => {
+        if (!confirm("Duell wirklich löschen?")) return;
+        try { await doc.ref.delete(); await loadDuelsAdmin(); }
+        catch (e) { console.error(e); alert("Fehler beim Löschen."); }
+      };
+      listEl.appendChild(div);
+    });
+  } catch (e) {
+    console.error(e);
+    listEl.textContent = "Fehler beim Laden.";
+  }
+}
+
+/* ===================== COACH: AUSWERTUNG & AUSZEICHNUNGEN ===================== */
+$("evalRunBtn").onclick = async () => {
+  const start = $("evalStartInput").value;
+  const end = $("evalEndInput").value;
+  const label = $("evalRangeLabel");
+  const tbody = $("evalTableBody");
+  const kmText = $("evalAwardKmText");
+  const stText = $("evalAwardStabiText");
+
+  label.textContent = "";
+  tbody.innerHTML = "";
+  kmText.textContent = "";
+  stText.textContent = "";
+  lastEvalAward = null;
+
+  if (!start || !end) { label.textContent = "Bitte Zeitraum auswählen."; return; }
+  if (end < start) { label.textContent = "Das Enddatum liegt vor dem Startdatum."; return; }
+
+  label.textContent = `Zeitraum: ${formatDateDE(start)} bis ${formatDateDE(end)}`;
+  tbody.innerHTML = "<tr><td colspan='3'>Lade Daten ...</td></tr>";
+
+  try {
+    const [playersSnap, runsSnap, stSnap] = await Promise.all([
+      db.collection("players").get(),
+      db.collection("runs").where("date", ">=", start).where("date", "<=", end).get(),
+      db.collection("stabiSessions").where("date", ">=", start).where("date", "<=", end).get()
+    ]);
+
+    const players = {};
+    playersSnap.forEach(d => { const p = d.data(); players[p.code] = { name: p.name || p.code, km: 0, stabi: 0 }; });
+    runsSnap.forEach(d => { const r = d.data(); if (players[r.playerCode]) players[r.playerCode].km += r.km || 0; });
+    stSnap.forEach(d => { const s = d.data(); if (players[s.playerCode]) players[s.playerCode].stabi += 1; });
+
+    const list = Object.values(players).sort((a, b) => b.km - a.km);
+    tbody.innerHTML = "";
+    if (!list.length) { tbody.innerHTML = "<tr><td colspan='3'>Keine Daten.</td></tr>"; return; }
+
+    list.forEach(p => {
+      const tr = document.createElement("tr");
+      tr.innerHTML = `<td>${esc(p.name)}</td><td>${p.km.toFixed(1)}</td><td>${p.stabi}</td>`;
+      tbody.appendChild(tr);
+    });
+
+    const kmWinner = list.reduce((best, p) => (p.km > (best ? best.km : 0) ? p : best), null);
+    const stWinner = list.reduce((best, p) => (p.stabi > (best ? best.stabi : 0) ? p : best), null);
+
+    kmText.textContent = kmWinner
+      ? `Kilometer-Bester im Zeitraum: ${kmWinner.name} mit ${kmWinner.km.toFixed(1)} km.`
+      : "Kein Kilometer-Sieger im Zeitraum.";
+    stText.textContent = stWinner
+      ? `Stabi-Bester im Zeitraum: ${stWinner.name} mit ${stWinner.stabi} Stabi-Einheiten.`
+      : "Kein Stabi-Sieger im Zeitraum.";
+
+    lastEvalAward = {
+      startDate: start,
+      endDate: end,
+      kmWinnerName: kmWinner ? kmWinner.name : null,
+      kmValue: kmWinner ? kmWinner.km : 0,
+      stabiWinnerName: stWinner ? stWinner.name : null,
+      stabiValue: stWinner ? stWinner.stabi : 0
+    };
+  } catch (e) {
+    console.error(e);
+    tbody.innerHTML = "<tr><td colspan='3'>Fehler beim Laden.</td></tr>";
+  }
+};
+
+$("saveAwardBtn").onclick = async () => {
+  const out = $("awardSaveMessage");
+  if (!lastEvalAward) { out.textContent = "Bitte zuerst eine Auswertung durchführen."; return; }
+  const kmTitle = $("awardTitleKmInput").value.trim() || "Kilometer König";
+  const stabiTitle = $("awardTitleStabiInput").value.trim() || "Stabi König";
+  try {
+    await db.collection("awards").doc("current").set({ kmTitle, stabiTitle, ...lastEvalAward });
+    out.textContent = "Auszeichnungen gespeichert. Die Spieler sehen sie im Bereich „Auszeichnungen“.";
+  } catch (e) {
+    console.error(e);
+    out.textContent = "Fehler beim Speichern.";
+  }
+};
+
+/* ===================== COACH: SELBSTTEST ===================== */
+const TEST_CODES = ["TEST-A", "TEST-B"];
+
+async function cleanupTestData() {
+  const refs = [];
+  for (const code of TEST_CODES) {
+    const snaps = await Promise.all([
+      db.collection("runs").where("playerCode", "==", code).get(),
+      db.collection("stabiSessions").where("playerCode", "==", code).get(),
+      db.collection("duels").where("playerA", "==", code).get(),
+      db.collection("duels").where("playerB", "==", code).get()
+    ]);
+    snaps.forEach(snap => snap.forEach(d => refs.push(d.ref)));
+    refs.push(db.collection("players").doc(code));
+  }
+  ["challenges", "teamQuests", "awards"].forEach(c => refs.push(db.collection(c).doc("__selftest")));
+  await deleteRefsInBatches(refs);
+}
+
+async function runSelfTest() {
+  const btn = $("selfTestBtn");
+  const out = $("selfTestOutput");
+  const sum = $("selfTestSummary");
+  btn.disabled = true;
+  out.innerHTML = "";
+  sum.textContent = "Test läuft ...";
+  let ok = 0, total = 0;
+
+  function add(pass, name, detail) {
+    total++;
+    if (pass) ok++;
+    const div = document.createElement("div");
+    div.className = "activity-item";
+    div.innerHTML = `${pass ? "✅" : "❌"} <strong>${esc(name)}</strong>` +
+      (detail ? `<div class="small-text">${esc(detail)}</div>` : "");
+    out.appendChild(div);
+  }
+  async function step(name, fn) {
+    try {
+      add(true, name, (await fn()) || "");
+    } catch (e) {
+      console.error("Selbsttest:", name, e);
+      let hint = e && e.message ? e.message : String(e);
+      if (e && e.code === "permission-denied") hint = "Von den Sicherheitsregeln abgelehnt (permission-denied). " + hint;
+      if (e && e.code === "failed-precondition") hint = "Es fehlt ein Index in Firestore. " + hint;
+      add(false, name, hint);
+    }
+  }
+  async function expectDenied(fn) {
+    let denied = false;
+    try { await fn(); }
+    catch (e) {
+      if (e && e.code === "permission-denied") denied = true;
+      else throw e;
+    }
+    if (!denied) throw new Error("Wurde NICHT abgelehnt – die Sicherheitsregeln sind hier zu offen.");
+  }
+  function assert(cond, msg) { if (!cond) throw new Error(msg); }
+
+  const A = "TEST-A", B = "TEST-B";
+  const today = todayDateString();
+  const ts = () => firebase.firestore.FieldValue.serverTimestamp();
+  const inc = n => firebase.firestore.FieldValue.increment(n);
+  const aRef = db.collection("players").doc(A);
+  const bRef = db.collection("players").doc(B);
+  let runRef = null;
+  let duelRef = null;
+
+  await step("Vorbereitung: alte Testdaten entfernen", async () => {
+    await cleanupTestData();
+    return "Keine Reste eines früheren Tests vorhanden.";
+  });
+
+  await step("Verbindung zur Datenbank", async () => {
+    await db.collection("players").limit(1).get();
+    return "Die Datenbank antwortet.";
+  });
+
+  await step("Test-Spieler anlegen", async () => {
+    const base = { totalKm: 0, stabiCount: 0, goalKm: DEFAULT_GOAL, xp: 0, avatarStyle: "basic", birthYear: 2013 };
+    await aRef.set({ code: A, name: "Test Spieler A", firstName: "Test", lastName: "Spieler A", ...base });
+    await bRef.set({ code: B, name: "Test Spieler B", firstName: "Test", lastName: "Spieler B", ...base });
+    const snap = await aRef.get();
+    assert(snap.exists && snap.data().goalKm === DEFAULT_GOAL, "Spieler wurde nicht korrekt gespeichert.");
+    return "Spieler lassen sich anlegen und lesen.";
+  });
+
+  await step("Lauf eintragen (5 km → +5 km, +50 XP)", async () => {
+    runRef = db.collection("runs").doc();
+    const batch = db.batch();
+    batch.set(runRef, { playerCode: A, date: today, km: 5, time: null, comment: "Selbsttest", suspicious: false, createdAt: ts() });
+    batch.update(aRef, { totalKm: inc(5), xp: inc(50) });
+    await batch.commit();
+    const p = (await aRef.get()).data();
+    assert(p.totalKm === 5 && p.xp === 50, `Erwartet 5 km / 50 XP, gefunden ${p.totalKm} km / ${p.xp} XP.`);
+    return "Lauf und Spielerwerte werden gemeinsam gespeichert.";
+  });
+
+  await step("Unsinniger Lauf (60 km) wird abgelehnt", async () => {
+    await expectDenied(() => db.collection("runs").add({ playerCode: A, date: today, km: 60, comment: "", suspicious: true, createdAt: ts() }));
+    return "Die Regeln greifen: maximal 50 km pro Lauf.";
+  });
+
+  await step("Stabi eintragen (3 Runden → +120 XP)", async () => {
+    const batch = db.batch();
+    batch.set(db.collection("stabiSessions").doc(), { playerCode: A, date: today, rounds: 3, comment: "Selbsttest", createdAt: ts() });
+    batch.update(aRef, { stabiCount: inc(1), xp: inc(120) });
+    await batch.commit();
+    const p = (await aRef.get()).data();
+    assert(p.stabiCount === 1 && p.xp === 170, `Erwartet 1 Stabi / 170 XP, gefunden ${p.stabiCount} Stabi / ${p.xp} XP.`);
+    return "Stabi und Spielerwerte werden gemeinsam gespeichert.";
+  });
+
+  await step("Unsinnige Stabi-Einheit (5 Runden) wird abgelehnt", async () => {
+    await expectDenied(() => db.collection("stabiSessions").add({ playerCode: A, date: today, rounds: 5, comment: "", createdAt: ts() }));
+    return "Die Regeln greifen: 1 bis 3 Runden.";
+  });
+
+  await step("Duell anlegen und annehmen", async () => {
+    duelRef = await db.collection("duels").add({
+      playerA: A, playerB: B, type: "stabi", reward: "Selbsttest",
+      startDate: today, endDate: today, status: "pending", createdBy: "player", createdAt: ts()
+    });
+    await duelRef.update({ status: "active" });
+    const d = (await duelRef.get()).data();
+    assert(d.status === "active", "Status ist nicht „active“.");
+    return "Duell-Anfrage und Annahme funktionieren.";
+  });
+
+  await step("Duell-Stand berechnen (Stabi)", async () => {
+    clearCache();
+    const a = await duelValue(A, "stabi", today, today);
+    const b = await duelValue(B, "stabi", today, today);
+    assert(a === 1 && b === 0, `Erwartet 1 : 0, gefunden ${a} : ${b}.`);
+    return "Spieler A 1 : Spieler B 0.";
+  });
+
+  await step("Abfrage: Läufe eines Spielers", async () => {
+    const s = await db.collection("runs").where("playerCode", "==", A).get();
+    assert(s.size === 1, `Erwartet 1 Lauf, gefunden ${s.size}.`);
+    return "Läuft ohne zusätzlichen Index.";
+  });
+
+  await step("Abfrage: Läufe im Zeitraum (Team Quest, Auswertung)", async () => {
+    const s = await db.collection("runs").where("date", ">=", today).where("date", "<=", today).limit(5).get();
+    assert(s.size >= 1, "Der Testlauf wurde im Zeitraum nicht gefunden.");
+    return "Läuft ohne zusätzlichen Index.";
+  });
+
+  await step("Abfrage: Stabi im Zeitraum (Team Quest, Auswertung)", async () => {
+    const s = await db.collection("stabiSessions").where("date", ">=", today).where("date", "<=", today).limit(5).get();
+    assert(s.size >= 1, "Die Testeinheit wurde im Zeitraum nicht gefunden.");
+    return "Läuft ohne zusätzlichen Index.";
+  });
+
+  await step("Abfrage: Aktivitäts-Feed (Läufe und Stabi)", async () => {
+    const r = await db.collection("runs").orderBy("createdAt", "desc").limit(5).get();
+    const s = await db.collection("stabiSessions").orderBy("createdAt", "desc").limit(5).get();
+    assert(r.size >= 1 && s.size >= 1, "Feed-Abfrage liefert keine Einträge.");
+    return "Läuft ohne zusätzlichen Index.";
+  });
+
+  await step("Abfrage: markierte Läufe (⚠)", async () => {
+    await db.collection("runs").where("suspicious", "==", true).limit(5).get();
+    return "Läuft ohne zusätzlichen Index.";
+  });
+
+  await step("Abfrage: Duelle eines Spielers und Duell-Übersicht", async () => {
+    const a = await db.collection("duels").where("playerA", "==", A).get();
+    const b = await db.collection("duels").where("playerB", "==", B).get();
+    const all = await db.collection("duels").orderBy("startDate", "desc").limit(5).get();
+    assert(a.size === 1 && b.size === 1, "Das Test-Duell wurde nicht gefunden.");
+    assert(all.size >= 1, "Die Duell-Übersicht ist leer.");
+    return "Läuft ohne zusätzlichen Index.";
+  });
+
+  await step("Lauf löschen und Werte neu berechnen", async () => {
+    assert(runRef, "Der Schritt „Lauf eintragen“ ist vorher fehlgeschlagen.");
+    await runRef.delete();
+    await recalcPlayerAggregates(A);
+    const p = (await aRef.get()).data();
+    assert(p.totalKm === 0 && p.stabiCount === 1 && p.xp === 120, `Erwartet 0 km / 1 Stabi / 120 XP, gefunden ${p.totalKm} km / ${p.stabiCount} Stabi / ${p.xp} XP.`);
+    return "Nach dem Löschen stimmen Kilometer, Stabi und XP wieder.";
+  });
+
+  await step("Avatar-Style speichern", async () => {
+    await aRef.update({ avatarStyle: "gold" });
+    assert((await aRef.get()).data().avatarStyle === "gold", "Style wurde nicht gespeichert.");
+    return "Style-Änderung funktioniert.";
+  });
+
+  await step("Challenge, Team Quest und Auszeichnungen speichern", async () => {
+    for (const c of ["challenges", "teamQuests", "awards"]) {
+      const ref = db.collection(c).doc("__selftest");
+      await ref.set({ title: "Selbsttest" });
+      assert((await ref.get()).exists, `Sammlung „${c}“ lässt sich nicht beschreiben.`);
+    }
+    return "Alle drei Sammlungen sind beschreibbar.";
+  });
+
+  await step("Nicht erlaubte Sammlung ist gesperrt", async () => {
+    await expectDenied(() => db.collection("selftest_blocked").doc("x").set({ a: 1 }));
+    return "Fremde Sammlungen werden blockiert.";
+  });
+
+  await step("Aufräumen: Testdaten löschen", async () => {
+    await cleanupTestData();
+    assert(!(await aRef.get()).exists && !(await bRef.get()).exists, "Test-Spieler konnten nicht gelöscht werden.");
+    const r = await db.collection("runs").where("playerCode", "==", A).get();
+    const s = await db.collection("stabiSessions").where("playerCode", "==", A).get();
+    const d = await db.collection("duels").where("playerA", "==", A).get();
+    assert(r.empty && s.empty && d.empty, "Es sind noch Testeinträge vorhanden.");
+    return "Alle Testdaten wurden entfernt.";
+  });
+
+  clearCache();
+  const failed = total - ok;
+  sum.textContent = failed === 0
+    ? `Alles in Ordnung: ${ok} von ${total} Prüfungen bestanden. ✅`
+    : `${ok} von ${total} Prüfungen bestanden – ${failed} ❌. Schick mir die roten Zeilen (oder einen Screenshot).`;
+  btn.disabled = false;
+  loadCoachPlayers();
+}
+$("selfTestBtn").onclick = runSelfTest;
+
+/* ===================== AUTO-LOGIN ===================== */
+window.addEventListener("load", async () => {
+  renderExercises();
+  const saved = localStorage.getItem("panther_code");
+  if (saved && PLAYER_CODES.includes(saved)) {
+    $("loginCode").value = saved;
+    await loginWithCode();
+  } else {
+    switchView("loginView");
+  }
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,1400 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Panther Challenge 2026/27</title>
+
+  <style>
+    :root {
+      --panther-gold: #d4af37;
+      --panther-orange: #ff8a00;
+      --bg: radial-gradient(circle at top, #202331 0, #050509 55%, #000000 100%);
+      --card-bg: rgba(10, 10, 16, 0.96);
+      --border-soft: rgba(255, 255, 255, 0.06);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; padding: 16px; min-height: 100vh;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg); background-attachment: fixed; color: #f3f3f3;
+    }
+    h2, h3 { margin-top: 0; }
+    .app-container { max-width: 960px; margin: 0 auto; }
+    .card {
+      background: var(--card-bg); border-radius: 16px;
+      box-shadow: 0 18px 40px rgba(0,0,0,0.55);
+      padding: 18px 22px; margin-bottom: 18px;
+      border: 1px solid var(--border-soft);
+    }
+    .header-bar { display:flex; align-items:center; gap:12px; margin-bottom:10px; }
+    .logo { width: 72px; height: auto; object-fit: contain; }
+    .header-title { font-size: 1.4rem; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; }
+    .header-subtitle { font-size: 0.8rem; color: rgba(255,255,255,0.7); }
+    label { font-weight: 600; font-size: 0.85rem; margin-top: 8px; display:block; color: rgba(255,255,255,0.85); }
+    input, select, textarea {
+      width: 100%; padding: 8px 10px; border-radius: 10px;
+      border:1px solid rgba(255,255,255,0.12); font-size: 0.95rem; margin-top: 3px;
+      background: rgba(7,7,12,0.9); color:#f5f5f5;
+    }
+    input::placeholder, textarea::placeholder { color: rgba(255,255,255,0.45); }
+    textarea { min-height: 60px; resize: vertical; }
+    button {
+      background: linear-gradient(135deg, var(--panther-gold), var(--panther-orange));
+      color: #000; border:none; border-radius:999px; padding: 9px 16px; margin-top:12px;
+      cursor:pointer; font-size: 0.9rem; font-weight: 700; white-space: nowrap;
+    }
+    button:hover { filter: brightness(1.05); }
+    button.secondary { background: transparent; color:#f5f5f5; border:1px solid rgba(255,255,255,0.2); }
+    button.secondary:hover { background: rgba(255,255,255,0.07); }
+    button.small { padding: 5px 10px; font-size: 0.8rem; }
+    .flex-row { display:flex; gap:20px; flex-wrap:wrap; align-items:flex-start; }
+    .flex-grow { flex:1; min-width: 200px; }
+    .progress-bar { height: 12px; background: rgba(255,255,255,0.06); border-radius:999px; overflow:hidden; margin-top:4px; }
+    .progress-fill { height: 100%; background: linear-gradient(90deg,var(--panther-gold),var(--panther-orange)); width:0%; transition:width .3s; }
+    table { width:100%; border-collapse:collapse; margin-top:8px; font-size:0.86rem; }
+    th, td { padding:6px 4px; border-bottom:1px solid rgba(255,255,255,0.06); text-align:left; }
+    th { font-weight:700; color: rgba(255,255,255,0.7); text-transform:uppercase; font-size:0.75rem; }
+    .highlight-row { background: linear-gradient(90deg, rgba(212,175,55,0.18), rgba(255,138,0,0.12)); font-weight:600; }
+    .muted-row { opacity: 0.5; }
+    .small-text { font-size:0.78rem; color: rgba(255,255,255,0.6); margin-top:4px; }
+    .badge-list { display:flex; flex-wrap:wrap; gap:6px; margin-top:6px; }
+    .badge {
+      font-size:0.75rem; padding:3px 8px; border-radius:999px; background: rgba(255,255,255,0.08);
+      border:1px solid rgba(212,175,55,0.5); display:flex; align-items:center; gap:4px;
+    }
+    .pill {
+      display:inline-block; padding:2px 7px; border-radius:999px; background: rgba(255,255,255,0.06);
+      font-size:0.75rem; margin-right:6px; color: var(--panther-gold); border:1px solid rgba(212,175,55,0.5);
+    }
+    hr { border:none; border-top:1px solid rgba(255,255,255,0.08); margin:10px 0; }
+    .row-between { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+    .btn-mini { padding:4px 8px; border-radius:999px; font-size:0.75rem; border:none; margin:2px 3px 0 0; }
+    .btn-details { background:#555; color:#fff; }
+    .btn-reset { background:#ffcc00; color:#111; }
+    .btn-delete { background:#cc0000; color:#fff; }
+    .btn-edit { background:#3b82f6; color:#fff; }
+    .activity-item {
+      padding:6px 8px; border-radius:10px; background: rgba(255,255,255,0.03);
+      border:1px solid rgba(255,255,255,0.06); margin-bottom:4px; font-size:0.8rem;
+    }
+    .activity-main { display:flex; justify-content:space-between; gap:8px; }
+    .activity-type { font-size:0.8rem; color:rgba(255,255,255,0.7); }
+    .calendar-grid { display:grid; grid-template-columns: repeat(7, 1fr); gap:4px; margin-top:6px; font-size:0.75rem; }
+    .calendar-day { padding:4px 0; text-align:center; border-radius:6px; background: rgba(255,255,255,0.03); }
+    .calendar-day.empty { background: transparent; }
+    .calendar-day.has-activity { background: rgba(212,175,55,0.45); font-weight:600; color:#000; }
+    .calendar-day.today { border:1px solid var(--panther-gold); }
+    .notice { padding:8px 10px; border-radius:10px; background: rgba(255,138,0,0.12); border:1px solid rgba(255,138,0,0.4); font-size:0.82rem; margin-bottom:10px; }
+    @media (max-width: 600px) {
+      .header-title { font-size:1.15rem; }
+      .logo { width:56px; }
+      .flex-row { flex-direction:column; }
+      .card { padding: 16px 14px; }
+    }
+  </style>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+</head>
+
+<body>
+<div class="app-container">
+
+  <!-- ========== LOGIN ========== -->
+  <div id="loginView" class="card">
+    <div class="header-bar">
+      <img src="svtillmitsch-logo.png" alt="SV Tillmitsch Logo" class="logo" onerror="this.style.display='none'">
+      <div>
+        <div class="header-title">SV TILLMITSCH</div>
+        <div class="header-subtitle">Young Panthers · Winter Challenge 2026/27</div>
+      </div>
+    </div>
+    <hr>
+    <div class="flex-row">
+      <div class="flex-grow">
+        <h3>Spieler-Login</h3>
+        <p class="small-text">Gib deinen Panther-Code ein (z.B. PANTHER-01). Beim ersten Mal wirst du nach Name und Jahrgang gefragt.</p>
+        <label for="loginCode">Panther-Code</label>
+        <input type="text" id="loginCode" placeholder="PANTHER-01" autocapitalize="characters" autocomplete="off">
+
+        <div id="firstLoginBox" style="display:none;">
+          <label for="regName">Dein Vorname</label>
+          <input type="text" id="regName" maxlength="30" placeholder="z.B. Max">
+          <label for="regLastName">Dein Nachname</label>
+          <input type="text" id="regLastName" maxlength="30" placeholder="z.B. Mustermann">
+          <label for="regYear">Jahrgang</label>
+          <select id="regYear">
+            <option value="">– bitte wählen –</option>
+            <option value="2012">2012</option>
+            <option value="2013">2013</option>
+            <option value="2014">2014</option>
+            <option value="2015">2015</option>
+          </select>
+        </div>
+
+        <button id="loginBtn">Einloggen</button>
+        <button id="clearSavedBtn" class="secondary small">Gespeicherten Code löschen</button>
+        <div id="loginMessage" class="small-text"></div>
+      </div>
+
+      <div class="flex-grow">
+        <h3>Coach-Login</h3>
+        <label for="coachPin">Coach-PIN</label>
+        <input type="password" id="coachPin" placeholder="PIN" autocomplete="off">
+        <button id="coachLoginBtn" class="secondary">Coach-Login</button>
+        <div id="coachLoginMessage" class="small-text"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== SPIELER-ANSICHT ========== -->
+  <div id="appView" style="display:none;">
+
+    <div class="card">
+      <div class="header-bar" style="margin-bottom:4px;">
+        <img src="svtillmitsch-logo.png" alt="SV Tillmitsch Logo" class="logo" onerror="this.style.display='none'">
+        <div style="flex:1;">
+          <div class="header-title" style="font-size:1.2rem;">Panther Challenge</div>
+          <div id="playerCodeLabel" class="header-subtitle"></div>
+        </div>
+        <button id="logoutBtn" class="secondary small">Abmelden</button>
+      </div>
+      <hr>
+
+      <div id="startNotice" class="notice" style="display:none;"></div>
+
+      <h3 id="welcomeText">Hallo Panther <span id="headerStreak" style="color:#ff8a00; margin-left:8px;"></span></h3>
+
+      <h3>Dein Fortschritt</h3>
+      <div class="row-between">
+        <span>Gelaufene Kilometer</span>
+        <strong><span id="playerKm">0</span> / <span id="playerGoalKm">80</span> km</strong>
+      </div>
+      <div class="progress-bar"><div id="playerKmFill" class="progress-fill"></div></div>
+
+      <div class="row-between" style="margin-top:10px;">
+        <span>XP / Level</span>
+        <strong>
+          <span id="playerXp">0</span> XP · Level <span id="playerLevel">1</span>
+          <span id="playerTierLabel" class="pill"></span>
+        </strong>
+      </div>
+
+      <hr>
+
+      <h3>Persönliches Ziel</h3>
+      <p class="small-text">Standard sind 80 km. Du kannst dir hier dein eigenes Ziel setzen.</p>
+      <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+        <input type="number" id="personalGoalInput" step="1" min="1" style="max-width:120px;" placeholder="z.B. 80">
+        <button id="savePersonalGoalBtn" class="secondary small" style="margin-top:3px;">Ziel speichern</button>
+      </div>
+
+      <hr>
+
+      <h3>Mannschaftsziel</h3>
+      <div class="row-between">
+        <span>Team-Kilometer</span>
+        <strong><span id="teamKm">0</span> / <span id="teamGoalKm">2000</span> km</strong>
+      </div>
+      <div class="progress-bar"><div id="teamKmFill" class="progress-fill"></div></div>
+
+      <hr>
+
+      <h3>Badges</h3>
+      <div id="badgeContainer" class="badge-list"></div>
+      <div class="small-text">Badges werden automatisch anhand deiner Kilometer und XP freigeschaltet.</div>
+    </div>
+
+    <!-- Lauf eintragen -->
+    <div class="card">
+      <h3>Lauf eintragen</h3>
+      <label for="runDate">Datum</label>
+      <input type="date" id="runDate">
+      <label for="runKm">Kilometer</label>
+      <input type="number" id="runKm" step="0.1" min="0" placeholder="z.B. 4.5">
+      <label for="runTime">Zeit (Minuten, optional)</label>
+      <input type="number" id="runTime" min="0" placeholder="optional">
+      <label for="runComment">Kommentar (optional)</label>
+      <textarea id="runComment" maxlength="200" placeholder="z.B. Runde ums Dorf, locker gelaufen"></textarea>
+      <button id="saveRunBtn">Lauf speichern</button>
+      <div id="runMessage" class="small-text"></div>
+    </div>
+
+    <!-- Challenge -->
+    <div class="card">
+      <h3>Aktuelle Challenge</h3>
+      <div id="challengeTitle" style="font-weight:600;">Keine Challenge aktiv</div>
+      <div id="challengePeriod" class="small-text"></div>
+      <div id="challengeProgressText" class="small-text" style="margin-top:6px;"></div>
+      <div class="progress-bar"><div id="challengeProgressFill" class="progress-fill"></div></div>
+      <div id="challengeMessage" class="small-text" style="margin-top:6px;"></div>
+    </div>
+
+    <!-- Team Quest -->
+    <div class="card">
+      <h3>Team Quest</h3>
+      <div id="teamQuestTitle" style="font-weight:600;">Keine Team Quest aktiv</div>
+      <div id="teamQuestDesc" class="small-text"></div>
+      <div id="teamQuestPeriod" class="small-text"></div>
+      <div id="teamQuestProgressText" class="small-text" style="margin-top:6px;"></div>
+      <div class="progress-bar"><div id="teamQuestProgressFill" class="progress-fill"></div></div>
+      <div id="teamQuestMessage" class="small-text" style="margin-top:6px;"></div>
+    </div>
+
+    <!-- Auszeichnung -->
+    <div class="card">
+      <h3>Auszeichnung</h3>
+      <div id="awardKmTitlePlayer" style="font-weight:600;">Noch keine Auszeichnung</div>
+      <div id="awardKmSubtitlePlayer" class="small-text"></div>
+    </div>
+
+    <!-- Streak -->
+    <div class="card">
+      <h3>Streak &amp; Kalender</h3>
+      <div id="streakText" class="small-text">Noch keine Einträge.</div>
+      <div id="bestStreakText" class="small-text"></div>
+      <div id="calendarMonthLabel" style="margin-top:8px; font-weight:600;"></div>
+      <div id="calendarGrid" class="calendar-grid"></div>
+    </div>
+
+    <!-- Rangliste -->
+    <div class="card">
+      <div class="row-between">
+        <h3 style="margin:0;">Rangliste</h3>
+        <button id="refreshBtn" class="secondary small" style="margin-top:0;">Aktualisieren</button>
+      </div>
+      <table>
+        <thead><tr><th>Platz</th><th>Spieler</th><th>km</th><th>XP</th></tr></thead>
+        <tbody id="leaderboardBody"></tbody>
+      </table>
+      <p class="small-text">Dein Name ist markiert – jage die anderen Panthers in der Tabelle.</p>
+    </div>
+
+    <!-- Aktivitäts-Feed -->
+    <div class="card">
+      <div class="row-between">
+        <h3 style="margin:0;">Aktivitäts-Feed</h3>
+        <button id="refreshFeedBtn" class="secondary small" style="margin-top:0;">Aktualisieren</button>
+      </div>
+      <p class="small-text">Die letzten Läufe der Mannschaft.</p>
+      <div id="activityFeed"></div>
+    </div>
+
+    <!-- Meine Läufe -->
+    <div class="card">
+      <h3>Meine Läufe</h3>
+      <p class="small-text">Falsch eingetragen? Hier kannst du einen Lauf wieder löschen.</p>
+      <table>
+        <thead><tr><th>Datum</th><th>km</th><th>Kommentar</th><th></th></tr></thead>
+        <tbody id="myRunsBody"></tbody>
+      </table>
+    </div>
+
+  </div><!-- /appView -->
+
+  <!-- ========== COACH-ANSICHT ========== -->
+  <div id="coachView" style="display:none;">
+
+    <div class="card">
+      <div class="row-between">
+        <div class="header-bar" style="margin-bottom:0;">
+          <img src="svtillmitsch-logo.png" alt="SV Tillmitsch Logo" class="logo" onerror="this.style.display='none'">
+          <div>
+            <div class="header-title" style="font-size:1.1rem;">Coach-Bereich</div>
+            <div id="coachNameLabel" class="header-subtitle"></div>
+          </div>
+        </div>
+        <button id="coachBackBtn" class="secondary small" style="margin-top:0;">Abmelden</button>
+      </div>
+      <hr>
+
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button id="coachRefreshBtn" class="secondary small" style="margin-top:0;">Spieler aktualisieren</button>
+        <button id="coachExportBtn" class="secondary small" style="margin-top:0;">CSV exportieren</button>
+      </div>
+
+      <h3 style="margin-top:14px;">Spieler (25 Codes)</h3>
+      <div id="coachSummary" class="small-text"></div>
+      <table>
+        <thead>
+          <tr><th>Code</th><th>Name</th><th>km</th><th>XP</th><th>Aktionen</th></tr>
+        </thead>
+        <tbody id="coachPlayersBody"></tbody>
+      </table>
+      <div id="coachActionMessage" class="small-text"></div>
+    </div>
+
+    <div id="coachEntriesCard" class="card" style="display:none;">
+      <h3>Einträge bearbeiten</h3>
+      <div id="coachEntriesTitle" class="small-text"></div>
+      <table>
+        <thead><tr><th>Datum</th><th>km</th><th>Kommentar</th><th>⚠</th><th>Aktionen</th></tr></thead>
+        <tbody id="coachEntriesBody"></tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <h3>Challenge einstellen (pro Spieler – km)</h3>
+      <div class="flex-row">
+        <div class="flex-grow">
+          <label for="challengeTitleInput">Titel</label>
+          <input type="text" id="challengeTitleInput" placeholder="z.B. Wochen-Challenge 1">
+        </div>
+        <div>
+          <label for="challengeTargetKmInput">Ziel (km pro Spieler)</label>
+          <input type="number" id="challengeTargetKmInput" step="0.1" style="max-width:140px;">
+        </div>
+      </div>
+      <div class="flex-row">
+        <div class="flex-grow">
+          <label for="challengeStartInput">Start-Datum</label>
+          <input type="date" id="challengeStartInput">
+        </div>
+        <div class="flex-grow">
+          <label for="challengeEndInput">End-Datum</label>
+          <input type="date" id="challengeEndInput">
+        </div>
+      </div>
+      <button id="challengeSaveBtn" class="secondary small">Challenge speichern</button>
+      <button id="challengeLoadBtn" class="secondary small">Challenge laden</button>
+      <div id="coachChallengeSummary" class="small-text"></div>
+    </div>
+
+    <div class="card">
+      <h3>Team Quest einstellen</h3>
+      <p class="small-text">Gemeinsames Ziel für die ganze Mannschaft (Kilometer). Wird allen Spielern angezeigt.</p>
+      <label for="teamQuestTitleInput">Titel</label>
+      <input type="text" id="teamQuestTitleInput" placeholder="z.B. 500 km bis Weihnachten">
+      <label for="teamQuestDescInput">Beschreibung</label>
+      <textarea id="teamQuestDescInput" placeholder="z.B. Gemeinsam schaffen wir 500 km!"></textarea>
+      <label for="teamQuestTargetInput">Zielwert (km gesamt)</label>
+      <input type="number" id="teamQuestTargetInput" step="0.1" placeholder="z.B. 500">
+      <div class="flex-row">
+        <div class="flex-grow">
+          <label for="teamQuestStartInput">Start-Datum</label>
+          <input type="date" id="teamQuestStartInput">
+        </div>
+        <div class="flex-grow">
+          <label for="teamQuestEndInput">End-Datum</label>
+          <input type="date" id="teamQuestEndInput">
+        </div>
+      </div>
+      <button id="teamQuestSaveBtn" class="secondary small">Team Quest speichern</button>
+      <button id="teamQuestLoadBtn" class="secondary small">Team Quest laden</button>
+      <div id="coachTeamQuestSummary" class="small-text"></div>
+    </div>
+
+    <div class="card">
+      <h3>Auswertung Zeitraum</h3>
+      <p class="small-text">Zeitraum wählen – zeigt die Kilometer pro Spieler. Ideal für „Dezember-König“ usw.</p>
+      <div class="flex-row">
+        <div class="flex-grow">
+          <label for="evalStartInput">Von</label>
+          <input type="date" id="evalStartInput">
+        </div>
+        <div class="flex-grow">
+          <label for="evalEndInput">Bis</label>
+          <input type="date" id="evalEndInput">
+        </div>
+      </div>
+      <button id="evalRunBtn" class="secondary small">Auswertung anzeigen</button>
+      <div id="evalRangeLabel" class="small-text"></div>
+      <table>
+        <thead><tr><th>Spieler</th><th>km im Zeitraum</th></tr></thead>
+        <tbody id="evalTableBody"></tbody>
+      </table>
+      <div id="evalAwardKmText" class="small-text" style="margin-top:4px;"></div>
+      <label for="awardTitleKmInput">Titel der Auszeichnung</label>
+      <input type="text" id="awardTitleKmInput" placeholder="z.B. Dezember Kilometer König">
+      <button id="saveAwardBtn" class="secondary small">Auszeichnung speichern</button>
+      <div id="awardSaveMessage" class="small-text"></div>
+    </div>
+  </div><!-- /coachView -->
+
+</div><!-- /container -->
+
+<script>
+/* ===================== KONFIGURATION ===================== */
+const firebaseConfig = {
+  apiKey: "AIzaSyCbPW4xmxaWt8g7lhGZocnetMAXitvmEaM",
+  authDomain: "panthers-winterchallenge-2627.firebaseapp.com",
+  projectId: "panthers-winterchallenge-2627",
+  storageBucket: "panthers-winterchallenge-2627.firebasestorage.app",
+  messagingSenderId: "1078226396683",
+  appId: "1:1078226396683:web:49bcf27d38ad89a48b890e"
+};
+
+const CHALLENGE_START = "2026-12-01";
+const CHALLENGE_END   = "2027-02-01";
+const DEFAULT_GOAL    = 80;      // km pro Kind
+const TEAM_GOAL_KM    = 2000;    // km für die ganze Mannschaft
+const VALID_YEARS     = [2012, 2013, 2014, 2015];
+const MAX_RUN_KM      = 50;      // darf nicht über dem Limit in den Firestore-Regeln liegen
+const SUSPICIOUS_KM   = 25;      // ab hier wird ein Lauf mit ⚠ markiert
+
+const XP_PER_KM = 10;
+
+// 25 Spieler-Codes: PANTHER-01 ... PANTHER-25
+const PLAYER_CODES = Array.from({length: 25}, (_, i) => "PANTHER-" + String(i + 1).padStart(2, "0"));
+
+// Trainer: PIN -> Name
+const COACHES = {
+  "483917": "Tobias Strahlhofer",
+  "726150": "Manuel Komatz-Penka",
+  "359284": "Franz Daum",
+  "614803": "Kevin Paulitsch"
+};
+
+/* ===================== INIT ===================== */
+firebase.initializeApp(firebaseConfig);
+const db = firebase.firestore();
+
+let currentPlayer = null;
+let currentCoachName = null;
+let currentEditPlayerCode = null;
+let currentEditPlayerName = null;
+let lastEvalAward = null;
+
+const $ = id => document.getElementById(id);
+
+function esc(s) {
+  return String(s ?? "").replace(/[&<>"']/g, c => (
+    { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]
+  ));
+}
+
+function switchView(showId) {
+  ["loginView", "appView", "coachView"].forEach(id => {
+    $(id).style.display = (id === showId) ? "" : "none";
+  });
+  window.scrollTo(0, 0);
+}
+
+/* ===================== DATUM ===================== */
+function todayDateString() {
+  const d = new Date();
+  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+}
+function daysBetween(a, b) {
+  const ms = 24 * 60 * 60 * 1000;
+  const u1 = Date.UTC(a.getFullYear(), a.getMonth(), a.getDate());
+  const u2 = Date.UTC(b.getFullYear(), b.getMonth(), b.getDate());
+  return Math.round((u2 - u1) / ms);
+}
+function formatDateDE(str) {
+  if (!str) return "";
+  const [y, m, d] = str.split("-");
+  return `${d}.${m}.${y}`;
+}
+
+/* ===================== XP / LEVEL / BADGES ===================== */
+function getXpTier(xp) {
+  if (xp >= 800) return { emoji: "🟡", name: "Gold" };
+  if (xp >= 300) return { emoji: "⚪", name: "Silber" };
+  return { emoji: "🟤", name: "Bronze" };
+}
+
+function computeBadges(p) {
+  const km = p.totalKm || 0;
+  const xp = p.xp || 0;
+  const b = [];
+  if (km >= 10)  b.push({ icon: "🏅", text: "10 km Läufer" });
+  if (km >= 25)  b.push({ icon: "🥈", text: "25 km Stark" });
+  if (km >= 50)  b.push({ icon: "🥇", text: "50 km Maschine" });
+  if (km >= 80)  b.push({ icon: "🎯", text: "80 km Ziel" });
+  if (km >= 100) b.push({ icon: "🏆", text: "100 km Legende" });
+  if (xp >= 500)  b.push({ icon: "📈", text: "500 XP" });
+  if (xp >= 1000) b.push({ icon: "⭐", text: "1000 XP Level Beast" });
+  return b;
+}
+
+function renderBadges(p) {
+  const c = $("badgeContainer");
+  c.innerHTML = "";
+  const badges = computeBadges(p);
+  if (!badges.length) {
+    c.innerHTML = '<div class="small-text">Noch keine Badges – weiter laufen!</div>';
+    return;
+  }
+  badges.forEach(b => {
+    const div = document.createElement("div");
+    div.className = "badge";
+    div.innerHTML = `<span>${b.icon}</span><span>${esc(b.text)}</span>`;
+    c.appendChild(div);
+  });
+}
+
+/* ===================== SPIELER-LOGIN ===================== */
+async function loginWithCode() {
+  const code = $("loginCode").value.trim().toUpperCase();
+  const msg = $("loginMessage");
+  msg.textContent = "";
+
+  if (!code) { msg.textContent = "Bitte Code eingeben."; return; }
+  if (!PLAYER_CODES.includes(code)) {
+    msg.textContent = "Unbekannter Code. Bitte prüfe deinen Panther-Code.";
+    return;
+  }
+
+  try {
+    const ref = db.collection("players").doc(code);
+    const doc = await ref.get();
+
+    if (!doc.exists) {
+      const firstName = $("regName").value.trim();
+      const lastName = $("regLastName").value.trim();
+      const name = (firstName + " " + lastName).trim();
+      const year = parseInt($("regYear").value, 10);
+      if (!firstName || !lastName || !VALID_YEARS.includes(year)) {
+        $("firstLoginBox").style.display = "";
+        msg.textContent = "Neuer Code – bitte Vorname, Nachname und Jahrgang angeben und nochmal auf „Einloggen“ klicken.";
+        return;
+      }
+      const data = {
+        code, name, firstName, lastName, birthYear: year,
+        totalKm: 0, goalKm: DEFAULT_GOAL, xp: 0
+      };
+      await ref.set(data);
+      currentPlayer = data;
+    } else {
+      currentPlayer = doc.data();
+      if (currentPlayer.xp === undefined) currentPlayer.xp = 0;
+      if (currentPlayer.goalKm === undefined) currentPlayer.goalKm = DEFAULT_GOAL;
+    }
+
+    localStorage.setItem("panther_code", code);
+    switchView("appView");
+    setupRunDateInput();
+    await refreshDashboard();
+  } catch (e) {
+    console.error(e);
+    msg.textContent = "Fehler bei der Anmeldung. Bitte später nochmal versuchen.";
+  }
+}
+
+$("loginBtn").onclick = loginWithCode;
+$("loginCode").addEventListener("keydown", e => { if (e.key === "Enter") loginWithCode(); });
+
+$("clearSavedBtn").onclick = () => {
+  localStorage.removeItem("panther_code");
+  $("loginMessage").textContent = "Gespeicherter Code gelöscht.";
+};
+
+$("logoutBtn").onclick = () => {
+  localStorage.removeItem("panther_code");
+  location.reload();
+};
+
+/* ===================== DASHBOARD ===================== */
+function setupRunDateInput() {
+  const input = $("runDate");
+  const today = todayDateString();
+  input.min = CHALLENGE_START;
+  input.max = today < CHALLENGE_END ? today : CHALLENGE_END;
+  input.value = (today >= CHALLENGE_START && today <= CHALLENGE_END) ? today : "";
+
+  const notice = $("startNotice");
+  if (today < CHALLENGE_START) {
+    notice.style.display = "";
+    notice.textContent = `Die Challenge startet am ${formatDateDE(CHALLENGE_START)}. Ab dann kannst du Läufe eintragen.`;
+  } else if (today > CHALLENGE_END) {
+    notice.style.display = "";
+    notice.textContent = `Die Challenge ist beendet (${formatDateDE(CHALLENGE_END)}). Es können keine Läufe mehr eingetragen werden.`;
+  } else {
+    notice.style.display = "none";
+  }
+}
+
+async function refreshDashboard() {
+  const playersSnap = await db.collection("players").get();
+  const players = [];
+  let teamKm = 0;
+
+  playersSnap.forEach(d => {
+    const p = d.data();
+    if (p.xp === undefined) p.xp = 0;
+    if (p.goalKm === undefined) p.goalKm = DEFAULT_GOAL;
+    teamKm += p.totalKm || 0;
+    players.push(p);
+  });
+
+  const me = players.find(p => p.code === currentPlayer.code);
+  if (me) currentPlayer = me;
+
+  $("welcomeText").firstChild.textContent = "Servus, " + currentPlayer.name + " 🐾 ";
+  $("playerCodeLabel").textContent = "Code: " + currentPlayer.code;
+
+  const km = currentPlayer.totalKm || 0;
+  const goal = currentPlayer.goalKm || DEFAULT_GOAL;
+  const xp = currentPlayer.xp || 0;
+  const tier = getXpTier(xp);
+
+  $("playerKm").textContent = km.toFixed(1);
+  $("playerGoalKm").textContent = goal;
+  $("playerKmFill").style.width = Math.min(100, (km / goal) * 100) + "%";
+  $("playerXp").textContent = xp;
+  $("playerLevel").textContent = Math.floor(xp / 100) + 1;
+  $("playerTierLabel").textContent = `${tier.emoji} ${tier.name}`;
+
+  $("teamKm").textContent = teamKm.toFixed(1);
+  $("teamGoalKm").textContent = TEAM_GOAL_KM;
+  $("teamKmFill").style.width = Math.min(100, (teamKm / TEAM_GOAL_KM) * 100) + "%";
+
+  $("personalGoalInput").value = goal;
+
+  // Rangliste
+  const sorted = players.slice().sort((a, b) => (b.totalKm || 0) - (a.totalKm || 0));
+  const suspicious = await loadSuspiciousPlayers();
+  const tbody = $("leaderboardBody");
+  tbody.innerHTML = "";
+  sorted.forEach((p, i) => {
+    const medal = i === 0 ? "🥇" : i === 1 ? "🥈" : i === 2 ? "🥉" : "";
+    const tr = document.createElement("tr");
+    if (p.code === currentPlayer.code) tr.classList.add("highlight-row");
+    tr.innerHTML = `
+      <td>${i + 1}. ${medal}</td>
+      <td>${esc(p.name)}${p.code === currentPlayer.code ? " 🐾" : ""}${suspicious.has(p.code) ? " ⚠" : ""}</td>
+      <td>${(p.totalKm || 0).toFixed(1)}</td>
+      <td>${p.xp || 0}</td>`;
+    tbody.appendChild(tr);
+  });
+
+  renderBadges(currentPlayer);
+
+  const myRuns = await loadMyRuns();
+  renderMyRuns(myRuns);
+  renderStreakAndCalendar(myRuns);
+  await loadChallengeForPlayer(myRuns);
+  await loadTeamQuestForPlayer();
+  await loadAwardForPlayer();
+  await loadActivityFeed();
+}
+
+async function loadSuspiciousPlayers() {
+  const set = new Set();
+  try {
+    const snap = await db.collection("runs").where("suspicious", "==", true).get();
+    snap.forEach(d => { if (d.data().playerCode) set.add(d.data().playerCode); });
+  } catch (e) { console.warn("suspicious:", e); }
+  return set;
+}
+
+$("refreshBtn").onclick = refreshDashboard;
+
+/* ===================== PERSÖNLICHES ZIEL ===================== */
+$("savePersonalGoalBtn").onclick = async () => {
+  if (!currentPlayer) return;
+  const val = parseFloat($("personalGoalInput").value || 0);
+  if (!(val > 0) || val > 1000) { alert("Bitte ein sinnvolles km-Ziel eingeben."); return; }
+  try {
+    await db.collection("players").doc(currentPlayer.code).update({ goalKm: val });
+    currentPlayer.goalKm = val;
+    await refreshDashboard();
+  } catch (e) {
+    console.error(e);
+    alert("Fehler beim Speichern des Ziels.");
+  }
+};
+
+/* ===================== LAUF SPEICHERN ===================== */
+$("saveRunBtn").onclick = async () => {
+  if (!currentPlayer) return;
+  const msg = $("runMessage");
+  msg.textContent = "";
+
+  const date = $("runDate").value;
+  const km = parseFloat($("runKm").value || "0");
+  const time = $("runTime").value ? parseInt($("runTime").value, 10) : null;
+  const comment = $("runComment").value.trim();
+  const today = todayDateString();
+
+  if (!date) { msg.textContent = "Bitte ein Datum wählen."; return; }
+  if (date < CHALLENGE_START) { msg.textContent = `Läufe zählen erst ab ${formatDateDE(CHALLENGE_START)}.`; return; }
+  if (date > CHALLENGE_END) { msg.textContent = `Die Challenge endet am ${formatDateDE(CHALLENGE_END)}.`; return; }
+  if (date > today) { msg.textContent = "Läufe in der Zukunft kannst du nicht eintragen."; return; }
+  if (!(km > 0)) { msg.textContent = "Bitte Kilometer eingeben."; return; }
+  if (km > MAX_RUN_KM) { msg.textContent = `Maximal ${MAX_RUN_KM} km pro Lauf. Bitte prüfe deine Eingabe.`; return; }
+
+  const suspicious = km > SUSPICIOUS_KM;
+
+  try {
+    const batch = db.batch();
+    const runRef = db.collection("runs").doc();
+    batch.set(runRef, {
+      playerCode: currentPlayer.code,
+      date, km,
+      time: time || null,
+      comment,
+      suspicious,
+      createdAt: firebase.firestore.FieldValue.serverTimestamp()
+    });
+    const xpGain = Math.round(km * XP_PER_KM);
+    batch.update(db.collection("players").doc(currentPlayer.code), {
+      totalKm: firebase.firestore.FieldValue.increment(km),
+      xp: firebase.firestore.FieldValue.increment(xpGain)
+    });
+    await batch.commit();
+
+    $("runKm").value = "";
+    $("runTime").value = "";
+    $("runComment").value = "";
+    msg.textContent = `Lauf gespeichert (+${km.toFixed(1)} km, +${xpGain} XP).` + (suspicious ? " (⚠ wird vom Trainer geprüft)" : "");
+    await refreshDashboard();
+  } catch (e) {
+    console.error(e);
+    msg.textContent = "Fehler beim Speichern.";
+  }
+};
+
+/* ===================== MEINE LÄUFE ===================== */
+async function loadMyRuns() {
+  const snap = await db.collection("runs").where("playerCode", "==", currentPlayer.code).get();
+  const runs = [];
+  snap.forEach(d => {
+    const r = d.data();
+    runs.push({ id: d.id, date: r.date, km: r.km || 0, comment: r.comment || "" });
+  });
+  runs.sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+  return runs;
+}
+
+function renderMyRuns(runs) {
+  const tbody = $("myRunsBody");
+  tbody.innerHTML = "";
+  if (!runs.length) {
+    tbody.innerHTML = "<tr><td colspan='4'>Noch keine Läufe eingetragen.</td></tr>";
+    return;
+  }
+  runs.forEach(r => {
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td>${formatDateDE(r.date)}</td>
+      <td>${r.km.toFixed(1)}</td>
+      <td>${esc(r.comment)}</td>
+      <td><button class="btn-mini btn-delete">Löschen</button></td>`;
+    tr.querySelector("button").onclick = async () => {
+      if (!confirm(`Lauf vom ${formatDateDE(r.date)} (${r.km.toFixed(1)} km) wirklich löschen?`)) return;
+      try {
+        await db.collection("runs").doc(r.id).delete();
+        await recalcPlayerAggregates(currentPlayer.code);
+        await refreshDashboard();
+      } catch (e) {
+        console.error(e);
+        alert("Fehler beim Löschen.");
+      }
+    };
+    tbody.appendChild(tr);
+  });
+}
+
+/* ===================== STREAK & KALENDER ===================== */
+function renderStreakAndCalendar(runs) {
+  const streakText = $("streakText");
+  const bestText = $("bestStreakText");
+  const monthLabel = $("calendarMonthLabel");
+  const grid = $("calendarGrid");
+  const headerStreak = $("headerStreak");
+
+  const now = new Date();
+  monthLabel.textContent = new Date(now.getFullYear(), now.getMonth(), 1)
+    .toLocaleDateString("de-AT", { month: "long", year: "numeric" });
+
+  const dateStrings = Array.from(new Set(runs.map(r => r.date).filter(Boolean))).sort();
+  grid.innerHTML = "";
+
+  let currentStreak = 0;
+  if (!dateStrings.length) {
+    streakText.textContent = "Noch keine Einträge.";
+    bestText.textContent = "";
+    headerStreak.textContent = "";
+  } else {
+    const dates = dateStrings.map(ds => new Date(ds + "T00:00:00"));
+    let best = 1, cur = 1;
+    for (let i = 1; i < dates.length; i++) {
+      if (daysBetween(dates[i - 1], dates[i]) === 1) cur++;
+      else { if (cur > best) best = cur; cur = 1; }
+    }
+    if (cur > best) best = cur;
+
+    // Streak zählt, wenn der letzte Lauf heute oder gestern war
+    const lastDate = dates[dates.length - 1];
+    const diffLast = daysBetween(lastDate, now);
+    if (diffLast === 0 || diffLast === 1) {
+      currentStreak = 1;
+      let last = lastDate;
+      for (let i = dates.length - 2; i >= 0; i--) {
+        if (daysBetween(dates[i], last) === 1) { currentStreak++; last = dates[i]; }
+        else break;
+      }
+    }
+    streakText.textContent = `Aktuelle Streak: ${currentStreak} Tag(e) in Folge.`;
+    bestText.textContent = `Bester Streak bisher: ${best} Tag(e).`;
+    headerStreak.textContent = currentStreak >= 2 ? `🔥 ${currentStreak}` : "";
+  }
+
+  const year = now.getFullYear(), month = now.getMonth();
+  const firstDay = new Date(year, month, 1);
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  const activeDays = new Set();
+  dateStrings.forEach(ds => {
+    const d = new Date(ds + "T00:00:00");
+    if (d.getFullYear() === year && d.getMonth() === month) activeDays.add(d.getDate());
+  });
+
+  ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"].forEach(w => {
+    const div = document.createElement("div");
+    div.className = "calendar-day";
+    div.style.fontWeight = "700";
+    div.textContent = w;
+    grid.appendChild(div);
+  });
+  let startIndex = firstDay.getDay();
+  if (startIndex === 0) startIndex = 7;
+  for (let i = 1; i < startIndex; i++) {
+    const e = document.createElement("div");
+    e.className = "calendar-day empty";
+    grid.appendChild(e);
+  }
+  for (let day = 1; day <= daysInMonth; day++) {
+    const div = document.createElement("div");
+    div.className = "calendar-day";
+    div.textContent = day;
+    if (activeDays.has(day)) div.classList.add("has-activity");
+    if (day === now.getDate()) div.classList.add("today");
+    grid.appendChild(div);
+  }
+}
+
+/* ===================== CHALLENGE (Spieler) ===================== */
+async function loadChallengeForPlayer(myRuns) {
+  const titleEl = $("challengeTitle");
+  const periodEl = $("challengePeriod");
+  const progEl = $("challengeProgressText");
+  const fillEl = $("challengeProgressFill");
+  const msgEl = $("challengeMessage");
+
+  titleEl.textContent = "Keine Challenge aktiv";
+  periodEl.textContent = "";
+  progEl.textContent = "";
+  fillEl.style.width = "0%";
+  msgEl.textContent = "";
+
+  try {
+    const doc = await db.collection("challenges").doc("current").get();
+    if (!doc.exists) { msgEl.textContent = "Derzeit keine Challenge eingestellt."; return; }
+    const c = doc.data();
+    titleEl.textContent = c.title || "Challenge";
+    periodEl.textContent = `Zeitraum: ${formatDateDE(c.startDate)} bis ${formatDateDE(c.endDate)}`;
+
+    const target = c.targetKm || 0;
+    if (!(target > 0)) return;
+
+    let sum = 0;
+    myRuns.forEach(r => {
+      if (r.date >= c.startDate && r.date <= c.endDate) sum += r.km;
+    });
+    const pct = Math.min(100, (sum / target) * 100);
+    fillEl.style.width = pct + "%";
+    progEl.textContent = `Dein Fortschritt: ${sum.toFixed(1)} / ${target.toFixed(1)} km (${pct.toFixed(0)}%)`;
+
+    const today = todayDateString();
+    if (today < c.startDate) msgEl.textContent = "Die Challenge hat noch nicht begonnen.";
+    else if (today > c.endDate) msgEl.textContent = "Diese Challenge ist beendet.";
+  } catch (e) {
+    console.error(e);
+    msgEl.textContent = "Fehler beim Laden der Challenge.";
+  }
+}
+
+/* ===================== TEAM QUEST (Spieler) ===================== */
+async function loadTeamQuestForPlayer() {
+  const titleEl = $("teamQuestTitle");
+  const descEl = $("teamQuestDesc");
+  const periodEl = $("teamQuestPeriod");
+  const progEl = $("teamQuestProgressText");
+  const fillEl = $("teamQuestProgressFill");
+  const msgEl = $("teamQuestMessage");
+
+  titleEl.textContent = "Keine Team Quest aktiv";
+  descEl.textContent = "";
+  periodEl.textContent = "";
+  progEl.textContent = "";
+  fillEl.style.width = "0%";
+  msgEl.textContent = "";
+
+  try {
+    const doc = await db.collection("teamQuests").doc("current").get();
+    if (!doc.exists) { msgEl.textContent = "Derzeit keine Team Quest eingestellt."; return; }
+    const q = doc.data();
+    titleEl.textContent = q.title || "Team Quest";
+    descEl.textContent = q.description || "";
+    periodEl.textContent = `Zeitraum: ${formatDateDE(q.startDate)} bis ${formatDateDE(q.endDate)}`;
+
+    const target = q.targetValue || 0;
+    if (!(target > 0)) return;
+
+    const snap = await db.collection("runs")
+      .where("date", ">=", q.startDate)
+      .where("date", "<=", q.endDate)
+      .get();
+    let sum = 0;
+    snap.forEach(d => { sum += d.data().km || 0; });
+
+    const pct = Math.min(100, (sum / target) * 100);
+    fillEl.style.width = pct + "%";
+    progEl.textContent = `Fortschritt Team: ${sum.toFixed(1)} / ${target.toFixed(1)} km (${pct.toFixed(0)}%)`;
+  } catch (e) {
+    console.error(e);
+    msgEl.textContent = "Fehler beim Laden der Team Quest.";
+  }
+}
+
+/* ===================== AUSZEICHNUNG (Spieler) ===================== */
+async function loadAwardForPlayer() {
+  const titleEl = $("awardKmTitlePlayer");
+  const subEl = $("awardKmSubtitlePlayer");
+  titleEl.textContent = "Noch keine Auszeichnung";
+  subEl.textContent = "";
+  try {
+    const doc = await db.collection("awards").doc("current").get();
+    if (!doc.exists) return;
+    const a = doc.data();
+    if (!a.kmWinnerName) return;
+    titleEl.textContent = a.kmTitle || "Kilometer König";
+    let line = "🏆 " + a.kmWinnerName;
+    if (typeof a.kmValue === "number") line += " – " + a.kmValue.toFixed(1) + " km";
+    if (a.startDate && a.endDate) line += ` (${formatDateDE(a.startDate)} bis ${formatDateDE(a.endDate)})`;
+    subEl.textContent = line;
+  } catch (e) {
+    console.error(e);
+    titleEl.textContent = "Fehler beim Laden der Auszeichnung.";
+  }
+}
+
+/* ===================== AKTIVITÄTS-FEED ===================== */
+async function loadActivityFeed() {
+  const container = $("activityFeed");
+  container.textContent = "Lade Aktivitäten ...";
+  try {
+    const [runsSnap, playersSnap] = await Promise.all([
+      db.collection("runs").orderBy("createdAt", "desc").limit(30).get(),
+      db.collection("players").get()
+    ]);
+    const names = {};
+    playersSnap.forEach(d => { const p = d.data(); names[p.code] = p.name || p.code; });
+
+    container.innerHTML = "";
+    if (runsSnap.empty) { container.textContent = "Noch keine Einträge."; return; }
+
+    runsSnap.forEach(doc => {
+      const r = doc.data();
+      const div = document.createElement("div");
+      div.className = "activity-item";
+      div.innerHTML = `
+        <div class="activity-main">
+          <div><strong>${esc(names[r.playerCode] || r.playerCode)}</strong> – ${(r.km || 0).toFixed(1)} km${r.suspicious ? " ⚠" : ""}</div>
+          <div>${formatDateDE(r.date)}</div>
+        </div>
+        ${r.comment ? `<div class="activity-type">${esc(r.comment)}</div>` : ""}`;
+      container.appendChild(div);
+    });
+  } catch (e) {
+    console.error(e);
+    container.textContent = "Fehler beim Laden.";
+  }
+}
+$("refreshFeedBtn").onclick = loadActivityFeed;
+
+/* ===================== AGGREGATE NEU BERECHNEN ===================== */
+async function recalcPlayerAggregates(code) {
+  const snap = await db.collection("runs").where("playerCode", "==", code).get();
+  let totalKm = 0, xp = 0;
+  snap.forEach(d => {
+    const km = d.data().km || 0;
+    totalKm += km;
+    xp += Math.round(km * XP_PER_KM);
+  });
+  await db.collection("players").doc(code).update({ totalKm, xp });
+}
+
+async function deleteRefsInBatches(refs) {
+  for (let i = 0; i < refs.length; i += 400) {
+    const batch = db.batch();
+    refs.slice(i, i + 400).forEach(r => batch.delete(r));
+    await batch.commit();
+  }
+}
+
+/* ===================== COACH-LOGIN ===================== */
+function coachLogin() {
+  const pin = $("coachPin").value.trim();
+  const msg = $("coachLoginMessage");
+  msg.textContent = "";
+
+  if (!Object.prototype.hasOwnProperty.call(COACHES, pin)) {
+    msg.textContent = "Falscher PIN.";
+    return;
+  }
+  currentCoachName = COACHES[pin];
+  $("coachNameLabel").textContent = `Eingeloggt als ${currentCoachName}`;
+  $("coachPin").value = "";
+  switchView("coachView");
+
+  loadCoachPlayers();
+  loadChallengeCoach();
+  loadTeamQuestCoach();
+}
+
+$("coachLoginBtn").onclick = coachLogin;
+$("coachPin").addEventListener("keydown", e => { if (e.key === "Enter") coachLogin(); });
+
+$("coachBackBtn").onclick = () => {
+  currentCoachName = null;
+  $("coachEntriesCard").style.display = "none";
+  switchView("loginView");
+};
+
+/* ===================== COACH: SPIELERLISTE ===================== */
+async function loadCoachPlayers() {
+  const tbody = $("coachPlayersBody");
+  $("coachActionMessage").textContent = "";
+  tbody.innerHTML = "<tr><td colspan='5'>Lade Spieler ...</td></tr>";
+
+  try {
+    const snap = await db.collection("players").get();
+    const byCode = {};
+    snap.forEach(d => { const p = d.data(); byCode[p.code] = p; });
+
+    let registered = 0, teamKm = 0;
+    tbody.innerHTML = "";
+
+    PLAYER_CODES.forEach(code => {
+      const p = byCode[code];
+      const tr = document.createElement("tr");
+      if (!p) {
+        tr.className = "muted-row";
+        tr.innerHTML = `<td>${code}</td><td colspan="4">noch nicht registriert</td>`;
+      } else {
+        registered++;
+        teamKm += p.totalKm || 0;
+        tr.innerHTML = `
+          <td>${esc(code)}</td>
+          <td>${esc(p.name)}<br><span class="small-text">Jg. ${esc(p.birthYear)}</span></td>
+          <td>${(p.totalKm || 0).toFixed(1)}</td>
+          <td>${p.xp || 0}</td>
+          <td>
+            <button class="btn-mini btn-details">Details</button>
+            <button class="btn-mini btn-reset">Reset</button>
+            <button class="btn-mini btn-delete">Löschen</button>
+          </td>`;
+        tr.querySelector(".btn-details").onclick = () => showPlayerEntries(code, p.name);
+        tr.querySelector(".btn-reset").onclick = () => resetPlayer(code, p.name);
+        tr.querySelector(".btn-delete").onclick = () => deletePlayer(code, p.name);
+      }
+      tbody.appendChild(tr);
+    });
+
+    $("coachSummary").textContent =
+      `${registered} von ${PLAYER_CODES.length} Codes registriert · Team: ${teamKm.toFixed(1)} / ${TEAM_GOAL_KM} km`;
+  } catch (e) {
+    console.error(e);
+    tbody.innerHTML = "<tr><td colspan='5'>Fehler beim Laden.</td></tr>";
+  }
+}
+$("coachRefreshBtn").onclick = loadCoachPlayers;
+
+async function resetPlayer(code, name) {
+  if (!confirm(`Km und XP für ${name} (${code}) zurücksetzen und alle Läufe löschen?`)) return;
+  try {
+    const runsSnap = await db.collection("runs").where("playerCode", "==", code).get();
+    await deleteRefsInBatches(runsSnap.docs.map(d => d.ref));
+    await db.collection("players").doc(code).update({ totalKm: 0, xp: 0 });
+    $("coachActionMessage").textContent = "Reset durchgeführt.";
+    await loadCoachPlayers();
+  } catch (e) {
+    console.error(e);
+    $("coachActionMessage").textContent = "Fehler beim Reset.";
+  }
+}
+
+async function deletePlayer(code, name) {
+  if (!confirm(`Spieler ${name} (${code}) komplett löschen (inkl. aller Läufe)? Der Code kann danach neu registriert werden.`)) return;
+  try {
+    const runsSnap = await db.collection("runs").where("playerCode", "==", code).get();
+    const refs = runsSnap.docs.map(d => d.ref);
+    refs.push(db.collection("players").doc(code));
+    await deleteRefsInBatches(refs);
+    $("coachActionMessage").textContent = "Spieler gelöscht.";
+    $("coachEntriesCard").style.display = "none";
+    await loadCoachPlayers();
+  } catch (e) {
+    console.error(e);
+    $("coachActionMessage").textContent = "Fehler beim Löschen.";
+  }
+}
+
+/* ===================== COACH: EINTRÄGE ===================== */
+async function showPlayerEntries(code, name) {
+  currentEditPlayerCode = code;
+  currentEditPlayerName = name;
+  $("coachEntriesTitle").textContent = `Läufe von ${name} (${code})`;
+  $("coachEntriesCard").style.display = "";
+  const tbody = $("coachEntriesBody");
+  tbody.innerHTML = "<tr><td colspan='5'>Lade Einträge ...</td></tr>";
+
+  try {
+    const snap = await db.collection("runs").where("playerCode", "==", code).get();
+    const entries = [];
+    snap.forEach(d => {
+      const r = d.data();
+      entries.push({ id: d.id, date: r.date, km: r.km || 0, comment: r.comment || "", suspicious: !!r.suspicious });
+    });
+    entries.sort((a, b) => (a.date || "").localeCompare(b.date || ""));
+
+    tbody.innerHTML = "";
+    if (!entries.length) { tbody.innerHTML = "<tr><td colspan='5'>Keine Einträge.</td></tr>"; return; }
+
+    entries.forEach(e => {
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td>${formatDateDE(e.date)}</td>
+        <td>${e.km.toFixed(1)}</td>
+        <td>${esc(e.comment)}</td>
+        <td>${e.suspicious ? "⚠" : ""}</td>
+        <td>
+          <button class="btn-mini btn-edit">Bearbeiten</button>
+          <button class="btn-mini btn-delete">Löschen</button>
+        </td>`;
+      tr.querySelector(".btn-edit").onclick = () => editEntry(e);
+      tr.querySelector(".btn-delete").onclick = async () => {
+        if (!confirm("Eintrag wirklich löschen?")) return;
+        try {
+          await db.collection("runs").doc(e.id).delete();
+          await recalcPlayerAggregates(code);
+          await showPlayerEntries(code, name);
+          await loadCoachPlayers();
+        } catch (err) {
+          console.error(err);
+          alert("Fehler beim Löschen.");
+        }
+      };
+      tbody.appendChild(tr);
+    });
+  } catch (e) {
+    console.error(e);
+    tbody.innerHTML = "<tr><td colspan='5'>Fehler beim Laden.</td></tr>";
+  }
+}
+
+async function editEntry(entry) {
+  const newDate = prompt("Datum (JJJJ-MM-TT)", entry.date || todayDateString());
+  if (!newDate) return;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(newDate)) { alert("Bitte das Datum im Format JJJJ-MM-TT eingeben."); return; }
+
+  let kmStr = prompt("Kilometer (z.B. 4.5)", String(entry.km));
+  if (kmStr === null) return;
+  const km = parseFloat(kmStr.replace(",", "."));
+  if (!(km > 0) || km > MAX_RUN_KM) { alert(`Wert muss zwischen 0 und ${MAX_RUN_KM} liegen.`); return; }
+
+  const commentPrompt = prompt("Kommentar (optional)", entry.comment || "");
+  const comment = commentPrompt === null ? entry.comment : commentPrompt;
+
+  try {
+    await db.collection("runs").doc(entry.id).update({
+      date: newDate, km, comment, suspicious: km > SUSPICIOUS_KM
+    });
+    await recalcPlayerAggregates(currentEditPlayerCode);
+    await showPlayerEntries(currentEditPlayerCode, currentEditPlayerName);
+    await loadCoachPlayers();
+  } catch (e) {
+    console.error(e);
+    alert("Fehler beim Speichern der Änderung.");
+  }
+}
+
+/* ===================== COACH: CSV ===================== */
+$("coachExportBtn").onclick = async () => {
+  try {
+    const snap = await db.collection("players").get();
+    const rows = [["Code", "Name", "Jahrgang", "Km", "XP"]];
+    const list = [];
+    snap.forEach(d => list.push(d.data()));
+    list.sort((a, b) => (a.code || "").localeCompare(b.code || ""));
+    list.forEach(p => rows.push([p.code || "", p.name || "", p.birthYear || "", (p.totalKm || 0).toFixed(1), p.xp || 0]));
+
+    const csv = "\uFEFF" + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(";")).join("\n");
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "panther_challenge_spieler.csv";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  } catch (e) {
+    console.error(e);
+    $("coachActionMessage").textContent = "Fehler beim CSV-Export.";
+  }
+};
+
+/* ===================== COACH: CHALLENGE ===================== */
+$("challengeSaveBtn").onclick = async () => {
+  const title = $("challengeTitleInput").value.trim();
+  const targetKm = parseFloat($("challengeTargetKmInput").value || "0");
+  const startDate = $("challengeStartInput").value;
+  const endDate = $("challengeEndInput").value;
+  const out = $("coachChallengeSummary");
+
+  if (!title || !(targetKm > 0) || !startDate || !endDate) { out.textContent = "Bitte Titel, Ziel und Zeitraum ausfüllen."; return; }
+  if (endDate < startDate) { out.textContent = "Das Enddatum liegt vor dem Startdatum."; return; }
+  try {
+    await db.collection("challenges").doc("current").set({ title, targetKm, startDate, endDate });
+    out.textContent = `Challenge gespeichert: „${title}“ (${formatDateDE(startDate)} bis ${formatDateDE(endDate)}, Ziel: ${targetKm} km pro Spieler).`;
+  } catch (e) {
+    console.error(e);
+    out.textContent = "Fehler beim Speichern.";
+  }
+};
+
+async function loadChallengeCoach() {
+  const out = $("coachChallengeSummary");
+  out.textContent = "";
+  try {
+    const doc = await db.collection("challenges").doc("current").get();
+    if (!doc.exists) { out.textContent = "Keine Challenge gespeichert."; return; }
+    const c = doc.data();
+    $("challengeTitleInput").value = c.title || "";
+    $("challengeTargetKmInput").value = c.targetKm || "";
+    $("challengeStartInput").value = c.startDate || "";
+    $("challengeEndInput").value = c.endDate || "";
+    out.textContent = `Aktive Challenge: „${c.title}“ – Ziel: ${c.targetKm} km (${formatDateDE(c.startDate)} bis ${formatDateDE(c.endDate)}).`;
+  } catch (e) {
+    console.error(e);
+    out.textContent = "Fehler beim Laden.";
+  }
+}
+$("challengeLoadBtn").onclick = loadChallengeCoach;
+
+/* ===================== COACH: TEAM QUEST ===================== */
+$("teamQuestSaveBtn").onclick = async () => {
+  const title = $("teamQuestTitleInput").value.trim();
+  const description = $("teamQuestDescInput").value.trim();
+  const targetValue = parseFloat($("teamQuestTargetInput").value || "0");
+  const startDate = $("teamQuestStartInput").value;
+  const endDate = $("teamQuestEndInput").value;
+  const out = $("coachTeamQuestSummary");
+
+  if (!title || !(targetValue > 0) || !startDate || !endDate) { out.textContent = "Bitte Titel, Ziel und Zeitraum ausfüllen."; return; }
+  if (endDate < startDate) { out.textContent = "Das Enddatum liegt vor dem Startdatum."; return; }
+  try {
+    await db.collection("teamQuests").doc("current").set({ title, description, type: "km", targetValue, startDate, endDate });
+    out.textContent = `Team Quest gespeichert: „${title}“ (${formatDateDE(startDate)} bis ${formatDateDE(endDate)}, Ziel: ${targetValue} km).`;
+  } catch (e) {
+    console.error(e);
+    out.textContent = "Fehler beim Speichern.";
+  }
+};
+
+async function loadTeamQuestCoach() {
+  const out = $("coachTeamQuestSummary");
+  out.textContent = "";
+  try {
+    const doc = await db.collection("teamQuests").doc("current").get();
+    if (!doc.exists) { out.textContent = "Keine Team Quest gespeichert."; return; }
+    const q = doc.data();
+    $("teamQuestTitleInput").value = q.title || "";
+    $("teamQuestDescInput").value = q.description || "";
+    $("teamQuestTargetInput").value = q.targetValue || "";
+    $("teamQuestStartInput").value = q.startDate || "";
+    $("teamQuestEndInput").value = q.endDate || "";
+    out.textContent = `Aktive Team Quest: „${q.title}“ – Ziel: ${q.targetValue} km (${formatDateDE(q.startDate)} bis ${formatDateDE(q.endDate)}).`;
+  } catch (e) {
+    console.error(e);
+    out.textContent = "Fehler beim Laden.";
+  }
+}
+$("teamQuestLoadBtn").onclick = loadTeamQuestCoach;
+
+/* ===================== COACH: AUSWERTUNG & AUSZEICHNUNG ===================== */
+$("evalRunBtn").onclick = async () => {
+  const start = $("evalStartInput").value;
+  const end = $("evalEndInput").value;
+  const label = $("evalRangeLabel");
+  const tbody = $("evalTableBody");
+  const kmText = $("evalAwardKmText");
+
+  label.textContent = "";
+  tbody.innerHTML = "";
+  kmText.textContent = "";
+  lastEvalAward = null;
+
+  if (!start || !end) { label.textContent = "Bitte Zeitraum auswählen."; return; }
+  if (end < start) { label.textContent = "Das Enddatum liegt vor dem Startdatum."; return; }
+
+  label.textContent = `Zeitraum: ${formatDateDE(start)} bis ${formatDateDE(end)}`;
+  tbody.innerHTML = "<tr><td colspan='2'>Lade Daten ...</td></tr>";
+
+  try {
+    const [playersSnap, runsSnap] = await Promise.all([
+      db.collection("players").get(),
+      db.collection("runs").where("date", ">=", start).where("date", "<=", end).get()
+    ]);
+
+    const players = {};
+    playersSnap.forEach(d => { const p = d.data(); players[p.code] = { name: p.name || p.code, km: 0 }; });
+    runsSnap.forEach(d => {
+      const r = d.data();
+      if (players[r.playerCode]) players[r.playerCode].km += r.km || 0;
+    });
+
+    const list = Object.values(players).sort((a, b) => b.km - a.km);
+    tbody.innerHTML = "";
+    if (!list.length) { tbody.innerHTML = "<tr><td colspan='2'>Keine Daten.</td></tr>"; return; }
+
+    list.forEach(p => {
+      const tr = document.createElement("tr");
+      tr.innerHTML = `<td>${esc(p.name)}</td><td>${p.km.toFixed(1)}</td>`;
+      tbody.appendChild(tr);
+    });
+
+    const winner = list[0];
+    if (winner && winner.km > 0) {
+      kmText.textContent = `Kilometer-Bester im Zeitraum: ${winner.name} mit ${winner.km.toFixed(1)} km.`;
+      lastEvalAward = { startDate: start, endDate: end, kmWinnerName: winner.name, kmValue: winner.km };
+    } else {
+      kmText.textContent = "Kein Sieger im Zeitraum.";
+    }
+  } catch (e) {
+    console.error(e);
+    tbody.innerHTML = "<tr><td colspan='2'>Fehler beim Laden.</td></tr>";
+  }
+};
+
+$("saveAwardBtn").onclick = async () => {
+  const out = $("awardSaveMessage");
+  if (!lastEvalAward) { out.textContent = "Bitte zuerst eine Auswertung mit Sieger durchführen."; return; }
+  const kmTitle = $("awardTitleKmInput").value.trim() || "Kilometer König";
+  try {
+    await db.collection("awards").doc("current").set({ kmTitle, ...lastEvalAward });
+    out.textContent = "Auszeichnung gespeichert. Die Spieler sehen sie im Bereich „Auszeichnung“.";
+  } catch (e) {
+    console.error(e);
+    out.textContent = "Fehler beim Speichern.";
+  }
+};
+
+/* ===================== AUTO-LOGIN ===================== */
+window.addEventListener("load", async () => {
+  const saved = localStorage.getItem("panther_code");
+  if (saved && PLAYER_CODES.includes(saved)) {
+    $("loginCode").value = saved;
+    await loginWithCode();
+  } else {
+    switchView("loginView");
+  }
+});
+</script>
+</body>
+</html>
